@@ -44,9 +44,48 @@ namespace ACRallyVR.Tests
         }
 
         [Fact]
-        public void ScriptCorrigeLaLuminosite()
+        public void ScriptCorrigeLaLuminositeEtCoupeLaGenerationDImages()
         {
             Assert.Contains("r.EyeAdaptationQuality 0", Uevr.DefaultUserScript);
+            Assert.Contains("r.Streamline.DLSSG.Enable 0", Uevr.DefaultUserScript);
+            Assert.Contains("r.FidelityFX.FI.Enabled 0", Uevr.DefaultUserScript);
+        }
+
+        [Fact]
+        public void ScriptEcritSiAbsent() => Assert.True(Uevr.ShouldWriteUserScript(null));
+
+        [Fact]
+        public void ScriptMisAJourDepuisLAncienneVersion() =>
+            Assert.True(Uevr.ShouldWriteUserScript("r.EyeAdaptationQuality 0\r\n"));
+
+        [Fact]
+        public void ScriptDejaAJour() =>
+            Assert.False(Uevr.ShouldWriteUserScript(Uevr.DefaultUserScript.Replace("\r\n", "\n")));
+
+        [Fact]
+        public void ScriptModifieParLeJoueurConserve() =>
+            Assert.False(Uevr.ShouldWriteUserScript("r.EyeAdaptationQuality 0\r\nstat fps\r\n"));
+
+        [Fact]
+        public void ConfigRemplaceLesValeursExistantes()
+        {
+            var cfg = "FrameworkConfig_MenuOpen=true\r\nOpenXR_ResolutionScale=1.000000\r\nVR_RenderingMethod=0\r\n";
+            var result = Uevr.ApplyConfig(cfg, Uevr.DefaultConfig);
+            Assert.Equal("FrameworkConfig_MenuOpen=false\nOpenXR_ResolutionScale=0.800000\nVR_RenderingMethod=0\n", result);
+        }
+
+        [Fact]
+        public void ConfigCreeSiVide()
+        {
+            var result = Uevr.ApplyConfig("", Uevr.DefaultConfig);
+            Assert.Equal("OpenXR_ResolutionScale=0.800000\nFrameworkConfig_MenuOpen=false\n", result);
+        }
+
+        [Fact]
+        public void ConfigNeConfondPasLesClesProches()
+        {
+            var result = Uevr.ApplyConfig("OpenXR_ResolutionScaleX=2\n", Uevr.DefaultConfig);
+            Assert.StartsWith("OpenXR_ResolutionScaleX=2\nOpenXR_ResolutionScale=0.800000", result);
         }
 
         [Fact]

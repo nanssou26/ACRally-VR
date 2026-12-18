@@ -27,12 +27,7 @@ namespace ACRallyVR.Platform
             // 2) Réglages du jeu pour UEVR (on ne remplace jamais ceux du joueur)
             var profile = AppFolders.UevrProfile(Uevr.ProfileFolderName(game.Executable));
             Directory.CreateDirectory(profile);
-            var script = Path.Combine(profile, "user_script.txt");
-            if (!File.Exists(script))
-            {
-                File.WriteAllText(script, Uevr.DefaultUserScript);
-                AppFolders.WriteLog("Réglages créés : " + script);
-            }
+            ApplyProfileSettings(profile);
 
             // 3) Lancer le jeu (ou reprendre celui déjà ouvert)
             var processName = Path.GetFileNameWithoutExtension(game.Executable);
@@ -91,6 +86,34 @@ namespace ACRallyVR.Platform
             });
             AppFolders.WriteLog("VR activée");
             progress("VR activée ! Mettez votre casque.");
+        }
+
+        /// <summary>
+        /// Commandes de démarrage (génération d'images coupée, luminosité) et réglages UEVR
+        /// de départ. On ne remplace jamais ce que le joueur a modifié lui-même.
+        /// </summary>
+        static void ApplyProfileSettings(string profile)
+        {
+            var script = Path.Combine(profile, "user_script.txt");
+            var current = File.Exists(script) ? File.ReadAllText(script) : null;
+            if (Uevr.ShouldWriteUserScript(current))
+            {
+                File.WriteAllText(script, Uevr.DefaultUserScript);
+                AppFolders.WriteLog("Commandes de démarrage écrites : " + script);
+            }
+            else if (current != null && current.Replace("\r\n", "\n").Trim() != Uevr.DefaultUserScript.Replace("\r\n", "\n").Trim())
+            {
+                AppFolders.WriteLog("user_script.txt modifié par le joueur : conservé tel quel");
+            }
+
+            // Réglages de départ : une seule fois par jeu (marqueur dans le dossier du profil).
+            var marker = Path.Combine(profile, "acrally-vr-defaults-1.txt");
+            if (File.Exists(marker)) return;
+            var config = Path.Combine(profile, "config.txt");
+            var text = File.Exists(config) ? File.ReadAllText(config) : "";
+            File.WriteAllText(config, Uevr.ApplyConfig(text, Uevr.DefaultConfig));
+            File.WriteAllText(marker, "Réglages ACRally-VR appliqués le " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "\r\n");
+            AppFolders.WriteLog("Réglages UEVR de départ appliqués : " + config);
         }
 
         static Process FindGame(string processName) =>

@@ -73,8 +73,60 @@ namespace ACRallyVR.Core
             return name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? name.Substring(0, name.Length - 4) : name;
         }
 
-        /// <summary>Commandes lancées par UEVR au démarrage du jeu (user_script.txt).</summary>
+        /// <summary>
+        /// Commandes lancées par UEVR dès que la VR démarre (user_script.txt).
+        /// </summary>
         public const string DefaultUserScript =
-            "r.EyeAdaptationQuality 0\r\n";   // corrige l'image trop lumineuse au démarrage
+            "r.EyeAdaptationQuality 0\r\n" +        // image trop lumineuse au démarrage
+            "r.Streamline.DLSSG.Enable 0\r\n" +     // génération d'images DLSS : gèle le PC en VR
+            "r.FidelityFX.FI.Enabled 0\r\n";        // génération d'images FSR 3 : idem
+
+        /// <summary>Anciennes versions de notre user_script.txt (on peut les remplacer sans risque).</summary>
+        static readonly string[] PreviousUserScripts =
+        {
+            "r.EyeAdaptationQuality 0\r\n",
+        };
+
+        /// <summary>
+        /// Vrai si on peut (ré)écrire user_script.txt : absent, ou écrit par une ancienne
+        /// version d'ACRally-VR. Faux si le joueur l'a modifié lui-même.
+        /// </summary>
+        public static bool ShouldWriteUserScript(string existing)
+        {
+            if (existing == null) return true;
+            var norm = Normalize(existing);
+            if (norm == Normalize(DefaultUserScript)) return false; // déjà à jour
+            foreach (var old in PreviousUserScripts)
+                if (norm == Normalize(old)) return true;
+            return false;
+        }
+
+        static string Normalize(string s) => s.Replace("\r\n", "\n").Trim();
+
+        /// <summary>
+        /// Réglages UEVR posés une seule fois (le joueur peut les changer ensuite dans le menu UEVR).
+        /// Noms relevés dans le config.txt d'UEVR nightly 01143.
+        /// </summary>
+        public static readonly KeyValuePair<string, string>[] DefaultConfig =
+        {
+            // 100 % = 4544 x 2464 sur Quest 3 : trop lourd pour la plupart des PC.
+            new KeyValuePair<string, string>("OpenXR_ResolutionScale", "0.800000"),
+            // Le menu UEVR ne s'ouvre plus tout seul devant les yeux (touche Inser pour l'ouvrir).
+            new KeyValuePair<string, string>("FrameworkConfig_MenuOpen", "false"),
+        };
+
+        /// <summary>Applique nos réglages à un config.txt (texte « clé=valeur » par ligne).</summary>
+        public static string ApplyConfig(string existing, IEnumerable<KeyValuePair<string, string>> values)
+        {
+            var lines = new List<string>((existing ?? "").Replace("\r\n", "\n").Split('\n'));
+            while (lines.Count > 0 && lines[lines.Count - 1].Trim() == "") lines.RemoveAt(lines.Count - 1);
+            foreach (var kv in values)
+            {
+                var i = lines.FindIndex(l => l.StartsWith(kv.Key + "=", StringComparison.Ordinal));
+                var line = kv.Key + "=" + kv.Value;
+                if (i >= 0) lines[i] = line; else lines.Add(line);
+            }
+            return string.Join("\n", lines) + "\n";
+        }
     }
 }

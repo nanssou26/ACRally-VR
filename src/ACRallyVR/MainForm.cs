@@ -241,7 +241,9 @@ namespace ACRallyVR
                 MessageBox.Show(this,
                     "La VR est activée ! Mettez votre casque.\n\n" +
                     "• Menu VR (réglages) : touche Inser du clavier, ou L3 + R3 à la manette.\n" +
-                    "• Si l'image est mal placée dans la voiture : réglez la caméra dans le menu pause du jeu.",
+                    "• Si l'image est mal placée dans la voiture : réglez la caméra dans le menu pause du jeu.\n" +
+                    "• Si l'image saccade ou se fige : dans les options graphiques du jeu, " +
+                    "désactivez la « génération d'images » (Frame Generation).",
                     "ACRally-VR", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
