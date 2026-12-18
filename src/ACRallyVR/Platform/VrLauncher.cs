@@ -1,0 +1,113 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using ACRallyVR.Core;
+
+namespace ACRallyVR.Platform
+{
+    /// <summary>Enchaîne tout : UEVR, réglages, lancement du jeu, activation de la VR.</summary>
+    public static class VrLauncher
+    {
+        /// <summary>Temps max pour que le jeu ouvre sa fenêtre (compilation des shaders au 1er lancement).</summary>
+        const int GameStartTimeoutSeconds = 300;
+        /// <summary>Attente après l'ouverture de la fenêtre, avant d'activer la VR.</summary>
+        const int InjectDelaySeconds = 15;
+
+        public static async Task Run(GameInstall game, VrMode mode, Action<string> progress)
+        {
+            AppFolders.WriteLog("=== Jouer en VR (" + mode + ") : " + game.Executable);
+
+            // 1) UEVR
+            progress("Vérification d'UEVR…");
+            await UevrInstaller.EnsureInstalled(progress);
+            AppFolders.WriteLog("UEVR " + UevrInstaller.InstalledVersion + " prêt");
+
+            // 2) Réglages du jeu pour UEVR (on ne remplace jamais ceux du joueur)
+            var profile = AppFolders.UevrProfile(Uevr.ProfileFolderName(game.Executable));
+            Directory.CreateDirectory(profile);
+            var script = Path.Combine(profile, "user_script.txt");
+            if (!File.Exists(script))
+            {
+                File.WriteAllText(script, Uevr.DefaultUserScript);
+                AppFolders.WriteLog("Réglages créés : " + script);
+            }
+
+            // 3) Lancer le jeu (ou reprendre celui déjà ouvert)
+            var processName = Path.GetFileNameWithoutExtension(game.Executable);
+            var proc = FindGame(processName);
+            bool launchedNow = proc == null;
+            if (launchedNow)
+            {
+                progress("Lancement du jeu…");
+                Process.Start("steam://rungameid/" + SteamLibrary.GameAppId);
+            }
+
+            // 4) Attendre que le jeu affiche sa fenêtre et ait démarré son moteur graphique
+            var waited = 0;
+            while (true)
+            {
+                proc = FindGame(processName);
+                if (proc != null && IsRenderingReady(proc)) break;
+                if (waited >= GameStartTimeoutSeconds)
+                    throw new Exception("Le jeu ne s'est pas ouvert. Lancez-le depuis Steam puis cliquez à nouveau sur « Jouer en VR ».");
+                progress(proc == null ? "Lancement du jeu… (" + waited + " s)" : "Démarrage du jeu… (" + waited + " s)");
+                await Task.Delay(1000);
+                waited++;
+            }
+            AppFolders.WriteLog("Jeu prêt après " + waited + " s (pid " + proc.Id + ")");
+
+            if (Injector.IsLoaded(proc, Uevr.BackendDll))
+            {
+                progress("La VR est déjà active dans le jeu.");
+                return;
+            }
+
+            // 5) Laisser le jeu finir de démarrer
+            var delay = launchedNow ? InjectDelaySeconds : 3;
+            for (var s = delay; s > 0; s--)
+            {
+                if (proc.HasExited) throw new Exception("Le jeu s'est fermé pendant le démarrage.");
+                progress("Activation de la VR dans " + s + " s…");
+                await Task.Delay(1000);
+            }
+
+            // 6) Injection : neutraliser les plugins VR du jeu, runtime, puis UEVR
+            progress("Activation de la VR…");
+            await Task.Run(() =>
+            {
+                foreach (var dll in Uevr.InjectionOrder(mode))
+                {
+                    var path = Path.Combine(AppFolders.Uevr, dll);
+                    Injector.Inject(proc, path);
+                    AppFolders.WriteLog("Injecté : " + dll);
+                    if (dll == Uevr.NullifierDll)
+                    {
+                        Injector.CallExport(proc, path, Uevr.NullifierExport);
+                        AppFolders.WriteLog("Plugins VR du jeu neutralisés");
+                    }
+                }
+            });
+            AppFolders.WriteLog("VR activée");
+            progress("VR activée ! Mettez votre casque.");
+        }
+
+        static Process FindGame(string processName) =>
+            Process.GetProcessesByName(processName).FirstOrDefault(p => !p.HasExited);
+
+        /// <summary>Fenêtre visible + Direct3D chargé = on peut injecter.</summary>
+        static bool IsRenderingReady(Process p)
+        {
+            try
+            {
+                p.Refresh();
+                if (p.MainWindowHandle == IntPtr.Zero) return false;
+                return p.Modules.Cast<ProcessModule>().Any(m =>
+                    m.ModuleName.Equals("d3d12.dll", StringComparison.OrdinalIgnoreCase) ||
+                    m.ModuleName.Equals("d3d11.dll", StringComparison.OrdinalIgnoreCase));
+            }
+            catch (Exception) { return false; }
+        }
+    }
+}

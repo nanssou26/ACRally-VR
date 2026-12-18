@@ -2,8 +2,8 @@
 
 🇫🇷 [Français](#français) · 🇬🇧 [English](#english)
 
-> ⚠️ **En développement / Work in progress.** La version actuelle vérifie le jeu et le casque, mais ne lance pas encore la VR.
-> The current version checks the game and the headset but does not launch VR yet.
+> ⚠️ **En développement / Work in progress.** Premières versions de test : le lancement en VR est en cours de mise au point.
+> Early test builds: VR launch is being fine-tuned.
 
 ---
 
@@ -15,9 +15,9 @@ La VR officielle d'Assetto Corsa Rally n'est pas encore sortie. On peut déjà y
 
 1. trouve le jeu dans Steam ;
 2. détecte votre casque et la façon dont il est relié au PC ;
-3. télécharge UEVR *(à venir)* ;
-4. installe les bons réglages *(à venir)* ;
-5. lance le jeu en VR *(à venir)*.
+3. télécharge UEVR ;
+4. installe les bons réglages ;
+5. lance le jeu en VR.
 
 ### Casques et branchements
 
@@ -54,9 +54,9 @@ Assetto Corsa Rally does not have official VR yet. You can already play it with 
 
 1. finds the game in Steam;
 2. detects your headset and how it is connected to the PC;
-3. downloads UEVR *(coming soon)*;
-4. applies the right settings *(coming soon)*;
-5. launches the game in VR *(coming soon)*.
+3. downloads UEVR;
+4. applies the right settings;
+5. launches the game in VR.
 
 ### Headsets and connections
 

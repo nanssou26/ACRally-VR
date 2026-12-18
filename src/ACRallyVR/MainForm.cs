@@ -21,6 +21,7 @@ namespace ACRallyVR
         readonly Label headsetDetail = new Label();
         readonly Button playButton = new Button();
         readonly Button recheckButton = new Button();
+        readonly Label statusLabel = new Label();
         readonly RadioButton openXrRadio = new RadioButton();
         readonly RadioButton steamVrRadio = new RadioButton();
         readonly Timer headsetTimer = new Timer { Interval = 3000 };
@@ -28,6 +29,7 @@ namespace ACRallyVR
         GameInstall game;
         HeadsetStatus headset;
         bool searchingGame;
+        bool running;
         VrMode mode = Settings.LoadMode();
 
         public MainForm()
@@ -42,7 +44,7 @@ namespace ACRallyVR
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
-            ClientSize = new Size(600, 520);
+            ClientSize = new Size(600, 560);
             BackColor = Color.White;
 
             var title = new Label
@@ -56,7 +58,7 @@ namespace ACRallyVR
             var layout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill, Padding = new Padding(20, 6, 20, 10),
-                ColumnCount = 1, RowCount = 8
+                ColumnCount = 1, RowCount = 9
             };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
@@ -111,7 +113,12 @@ namespace ACRallyVR
             layout.Controls.Add(headsetTitle);
             layout.Controls.Add(headsetDetail);
             layout.Controls.Add(modePanel);
+            statusLabel.AutoSize = false; statusLabel.Dock = DockStyle.Top; statusLabel.Height = 26;
+            statusLabel.TextAlign = ContentAlignment.MiddleCenter;
+            statusLabel.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+            statusLabel.ForeColor = Color.FromArgb(30, 90, 170);
             layout.Controls.Add(playButton);
+            layout.Controls.Add(statusLabel);
             layout.Controls.Add(recheckButton);
             layout.Controls.Add(warning);
 
@@ -212,7 +219,7 @@ namespace ACRallyVR
 
         // ---------- Bouton ----------
 
-        bool CanPlay => game?.Executable != null && headset != null && headset.Ready;
+        bool CanPlay => !running && game?.Executable != null && headset != null && headset.Ready;
 
         void UpdatePlayButton()
         {
@@ -220,16 +227,57 @@ namespace ACRallyVR
             playButton.BackColor = CanPlay ? Green : Color.FromArgb(190, 190, 190);
         }
 
-        void OnPlay(object sender, EventArgs e)
+        async void OnPlay(object sender, EventArgs e)
         {
-            // Étape 1 : la VR n'est pas encore branchée. On affiche ce qui a été détecté.
-            MessageBox.Show(this,
-                "Tout est prêt !\n\n" +
-                "Jeu : " + game.Executable + "\n" +
-                "Casque : " + headset.Title + "\n" +
-                "Mode VR : " + (headset.Mode == VrMode.OpenXR ? "OpenXR" : "SteamVR") + "\n\n" +
-                "(Version de test : le lancement en VR arrive à la prochaine étape.)",
-                "ACRally-VR", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (!CanPlay) return;
+            running = true;
+            UpdatePlayButton();
+            openXrRadio.Enabled = steamVrRadio.Enabled = recheckButton.Enabled = false;
+            try
+            {
+                AskDefenderExclusionOnce();
+                await VrLauncher.Run(game, headset.Mode, text => statusLabel.Text = text);
+                statusLabel.ForeColor = Green;
+                MessageBox.Show(this,
+                    "La VR est activée ! Mettez votre casque.\n\n" +
+                    "• Menu VR (réglages) : touche Inser du clavier, ou L3 + R3 à la manette.\n" +
+                    "• Si l'image est mal placée dans la voiture : réglez la caméra dans le menu pause du jeu.",
+                    "ACRally-VR", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                AppFolders.WriteLog("ERREUR : " + ex);
+                statusLabel.ForeColor = Red;
+                statusLabel.Text = "La VR n'a pas pu être activée.";
+                MessageBox.Show(this, ex.Message + "\n\nDétails dans : " + AppFolders.Log,
+                    "ACRally-VR", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                running = false;
+                openXrRadio.Enabled = steamVrRadio.Enabled = recheckButton.Enabled = true;
+                UpdatePlayButton();
+            }
+        }
+
+        /// <summary>Au tout premier lancement : exception Windows Defender pour le dossier UEVR.</summary>
+        void AskDefenderExclusionOnce()
+        {
+            if (DefenderHelper.AlreadyDone) return;
+            var answer = MessageBox.Show(this,
+                "UEVR, le programme qui ajoute la VR au jeu, est souvent pris à tort pour un virus " +
+                "par Windows Defender, car il se « greffe » au jeu.\n\n" +
+                "Pour éviter qu'il soit bloqué, ACRally-VR peut ajouter une exception pour ce seul dossier :\n" +
+                AppFolders.Uevr + "\n\n" +
+                "Windows va vous demander l'autorisation. Ajouter l'exception ?",
+                "ACRally-VR – Antivirus", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (answer != DialogResult.Yes) return;
+            statusLabel.Text = "Ajout de l'exception antivirus…";
+            if (!DefenderHelper.AddExclusion(AppFolders.Uevr))
+                MessageBox.Show(this,
+                    "L'exception n'a pas pu être ajoutée (refusée, ou autre antivirus que Windows Defender).\n" +
+                    "On continue quand même. Si votre antivirus bloque UEVR, ajoutez ce dossier en exception :\n" +
+                    AppFolders.Uevr, "ACRally-VR – Antivirus", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 }
