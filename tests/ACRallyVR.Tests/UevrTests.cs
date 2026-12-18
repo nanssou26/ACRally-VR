@@ -48,5 +48,37 @@ namespace ACRallyVR.Tests
         {
             Assert.Contains("r.EyeAdaptationQuality 0", Uevr.DefaultUserScript);
         }
+
+        [Fact]
+        public void UtiliseLaVersionNightly()
+        {
+            Assert.Contains("UEVR-nightly", Uevr.LatestReleaseApi);
+        }
+
+        [Fact]
+        public void LitLaReponseNightlyEnMinuscules()
+        {
+            const string json = @"{""tag_name"":""nightly-01143-4ee5c6b6162dee2291fc75f9dfc57667f6d45a2d"",""assets"":[
+                {""name"":""uevr.zip"",""browser_download_url"":""https://github.com/praydog/UEVR-nightly/releases/download/nightly-01143-4ee5/uevr.zip""},
+                {""name"":""uevr.zip.sha256"",""browser_download_url"":""https://github.com/praydog/UEVR-nightly/releases/download/nightly-01143-4ee5/uevr.zip.sha256""}]}";
+            Assert.True(Uevr.TryParseRelease(json, out var v, out var url));
+            Assert.EndsWith("/uevr.zip", url);
+            Assert.Equal("nightly 01143", Uevr.ShortVersion(v));
+        }
+
+        [Fact]
+        public void VersionStableAfficheeTelleQuelle()
+        {
+            Assert.Equal("1.05", Uevr.ShortVersion("1.05"));
+        }
+
+        [Fact]
+        public void LitLEmpreinteSha256()
+        {
+            // Contenu réel du fichier uevr.zip.sha256 (majuscules + retour à la ligne Windows).
+            Assert.Equal("4cd6932d1d01168178aef70499d40b101ea6f19868cf76099d8e0087ef8dc6d8",
+                Uevr.ParseSha256("4CD6932D1D01168178AEF70499D40B101EA6F19868CF76099D8E0087EF8DC6D8\r\n"));
+            Assert.Null(Uevr.ParseSha256("rien"));
+        }
     }
 }

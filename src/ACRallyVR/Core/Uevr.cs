@@ -7,7 +7,11 @@ namespace ACRallyVR.Core
     /// <summary>Tout ce qui concerne UEVR sans toucher au disque ni au réseau (testable).</summary>
     public static class Uevr
     {
-        public const string LatestReleaseApi = "https://api.github.com/repos/praydog/UEVR/releases/latest";
+        /// <summary>
+        /// Version « nightly » : la stable (1.05, novembre 2024) est plus ancienne que le jeu
+        /// et n'arrive pas à afficher l'image dans le casque (constaté le 2026-12-18).
+        /// </summary>
+        public const string LatestReleaseApi = "https://api.github.com/repos/praydog/UEVR-nightly/releases/latest";
         public const string NullifierDll = "UEVRPluginNullifier.dll";
         public const string NullifierExport = "nullify";
         public const string OpenXrLoaderDll = "openxr_loader.dll";
@@ -30,6 +34,7 @@ namespace ACRallyVR.Core
 
         static readonly Regex TagName = new Regex("\"tag_name\"\\s*:\\s*\"([^\"]+)\"");
         static readonly Regex ZipUrl = new Regex("\"browser_download_url\"\\s*:\\s*\"([^\"]*/UEVR\\.zip)\"", RegexOptions.IgnoreCase);
+        static readonly Regex Sha256Hex = new Regex("\\b([0-9a-fA-F]{64})\\b");
 
         /// <summary>Lit la version et l'adresse du zip dans la réponse de l'API GitHub.</summary>
         public static bool TryParseRelease(string json, out string version, out string zipUrl)
@@ -42,6 +47,22 @@ namespace ACRallyVR.Core
             version = t.Groups[1].Value;
             zipUrl = z.Groups[1].Value;
             return true;
+        }
+
+        /// <summary>« nightly-01143-4ee5c6b… » → « nightly 01143 » (affichage).</summary>
+        public static string ShortVersion(string tag)
+        {
+            if (string.IsNullOrEmpty(tag)) return tag;
+            var m = Regex.Match(tag, "^nightly-(\\d+)", RegexOptions.IgnoreCase);
+            return m.Success ? "nightly " + m.Groups[1].Value : tag;
+        }
+
+        /// <summary>Empreinte SHA-256 lue dans le fichier « uevr.zip.sha256 » (ou null).</summary>
+        public static string ParseSha256(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return null;
+            var m = Sha256Hex.Match(text);
+            return m.Success ? m.Groups[1].Value.ToLowerInvariant() : null;
         }
 
         /// <summary>Nom du dossier de réglages UEVR : le nom de l'exe sans « .exe ».</summary>

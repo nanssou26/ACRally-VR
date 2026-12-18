@@ -4,6 +4,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using ACRallyVR.Core;
 
@@ -50,19 +51,33 @@ namespace ACRallyVR.Platform
 
                 if (version == InstalledVersion && MissingFiles().Length == 0) return;
 
-                progress("Téléchargement d'UEVR " + version + "…");
+                progress("Téléchargement d'UEVR " + Uevr.ShortVersion(version) + "… (40 Mo)");
                 AppFolders.WriteLog("Téléchargement d'UEVR " + version + " : " + zipUrl);
                 var bytes = await http.GetByteArrayAsync(zipUrl);
+
+                // Vérifie que le fichier n'est ni abîmé ni modifié (empreinte publiée à côté du zip).
+                string expected = null;
+                try { expected = Uevr.ParseSha256(await http.GetStringAsync(zipUrl + ".sha256")); }
+                catch (Exception) { AppFolders.WriteLog("Pas d'empreinte SHA-256 publiée pour ce zip"); }
+                if (expected != null)
+                {
+                    string actual;
+                    using (var sha = SHA256.Create())
+                        actual = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
+                    if (actual != expected)
+                        throw new Exception("Le téléchargement d'UEVR est abîmé. Réessayez.");
+                    AppFolders.WriteLog("Empreinte SHA-256 vérifiée");
+                }
 
                 Directory.CreateDirectory(AppFolders.Uevr);
                 using (var zip = new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read))
                 {
                     foreach (var dll in Uevr.RequiredDlls)
-                    {
-                        var entry = zip.Entries.FirstOrDefault(e => e.Name.Equals(dll, StringComparison.OrdinalIgnoreCase));
-                        if (entry == null) throw new Exception("Fichier absent du téléchargement UEVR : " + dll);
-                        entry.ExtractToFile(Path.Combine(AppFolders.Uevr, dll), true);
-                    }
+                        if (!zip.Entries.Any(e => e.Name.Equals(dll, StringComparison.OrdinalIgnoreCase)))
+                            throw new Exception("Fichier absent du téléchargement UEVR : " + dll);
+                    // Toutes les DLL (UEVR peut en charger d'autres, ex. LuaVR.dll).
+                    foreach (var entry in zip.Entries.Where(e => e.Name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)))
+                        entry.ExtractToFile(Path.Combine(AppFolders.Uevr, entry.Name), true);
                 }
                 File.WriteAllText(VersionFile, version);
             }

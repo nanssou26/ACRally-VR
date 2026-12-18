@@ -22,7 +22,7 @@ namespace ACRallyVR.Platform
             // 1) UEVR
             progress("Vérification d'UEVR…");
             await UevrInstaller.EnsureInstalled(progress);
-            AppFolders.WriteLog("UEVR " + UevrInstaller.InstalledVersion + " prêt");
+            AppFolders.WriteLog("UEVR " + Uevr.ShortVersion(UevrInstaller.InstalledVersion) + " prêt");
 
             // 2) Réglages du jeu pour UEVR (on ne remplace jamais ceux du joueur)
             var profile = AppFolders.UevrProfile(Uevr.ProfileFolderName(game.Executable));
