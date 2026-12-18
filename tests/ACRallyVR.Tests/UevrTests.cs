@@ -52,6 +52,15 @@ namespace ACRallyVR.Tests
         }
 
         [Fact]
+        public void ScriptCoupeLeHDR() =>
+            Assert.Contains("r.HDR.EnableHDROutput 0", Uevr.DefaultUserScript);
+
+        [Fact]
+        public void ScriptMisAJourDepuisLaV022() =>
+            Assert.True(Uevr.ShouldWriteUserScript(
+                "r.EyeAdaptationQuality 0\r\nr.Streamline.DLSSG.Enable 0\r\nr.FidelityFX.FI.Enabled 0\r\n"));
+
+        [Fact]
         public void ScriptEcritSiAbsent() => Assert.True(Uevr.ShouldWriteUserScript(null));
 
         [Fact]

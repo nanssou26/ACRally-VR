@@ -79,12 +79,15 @@ namespace ACRallyVR.Core
         public const string DefaultUserScript =
             "r.EyeAdaptationQuality 0\r\n" +        // image trop lumineuse au démarrage
             "r.Streamline.DLSSG.Enable 0\r\n" +     // génération d'images DLSS : gèle le PC en VR
-            "r.FidelityFX.FI.Enabled 0\r\n";        // génération d'images FSR 3 : idem
+            "r.FidelityFX.FI.Enabled 0\r\n" +       // génération d'images FSR 3 : idem
+            "r.HDR.EnableHDROutput 0\r\n";          // HDR : image blanchâtre et sans couleurs dans le casque
 
         /// <summary>Anciennes versions de notre user_script.txt (on peut les remplacer sans risque).</summary>
         static readonly string[] PreviousUserScripts =
         {
             "r.EyeAdaptationQuality 0\r\n",
+            // V0.2.2
+            "r.EyeAdaptationQuality 0\r\nr.Streamline.DLSSG.Enable 0\r\nr.FidelityFX.FI.Enabled 0\r\n",
         };
 
         /// <summary>

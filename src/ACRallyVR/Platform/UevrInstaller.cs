@@ -90,11 +90,21 @@ namespace ACRallyVR.Platform
         }
     }
 
+    /// <summary>Un antivirus a supprimé ou bloqué UEVR (faux positif fréquent).</summary>
     public sealed class AntivirusException : Exception
     {
         public AntivirusException(string[] missing)
-            : base("Votre antivirus a supprimé des fichiers d'UEVR (" + string.Join(", ", missing) + ").\n\n" +
-                   "Ajoutez une exception dans votre antivirus pour ce dossier :\n" + AppFolders.Uevr +
-                   "\n\npuis cliquez à nouveau sur « Jouer en VR ».") { }
+            : base("Votre antivirus a bloqué des fichiers d'UEVR (" + string.Join(", ", missing) + ").") { }
+
+        /// <summary>Étapes pour Windows Defender (le chemin est copié dans le presse-papiers).</summary>
+        public static string Steps =>
+            "UEVR « se greffe » au jeu pour ajouter la VR : les antivirus le prennent souvent à tort pour un virus.\n\n" +
+            "Pour l'autoriser dans Windows Defender :\n" +
+            "1. Sécurité Windows → Protection contre les virus et menaces\n" +
+            "2. « Gérer les paramètres » → tout en bas, « Ajouter ou supprimer des exclusions »\n" +
+            "3. « Ajouter une exclusion » → « Dossier », puis collez ce chemin (Ctrl+V, déjà copié) :\n" +
+            AppFolders.Uevr + "\n\n" +
+            "Avec un autre antivirus (Avast, Norton…), ajoutez ce même dossier dans ses exceptions.\n" +
+            "Cliquez ensuite à nouveau sur « Jouer en VR ».";
     }
 }

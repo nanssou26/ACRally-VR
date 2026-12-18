@@ -235,7 +235,6 @@ namespace ACRallyVR
             openXrRadio.Enabled = steamVrRadio.Enabled = recheckButton.Enabled = false;
             try
             {
-                AskDefenderExclusionOnce();
                 await VrLauncher.Run(game, headset.Mode, text => statusLabel.Text = text);
                 statusLabel.ForeColor = Green;
                 MessageBox.Show(this,
@@ -245,6 +244,13 @@ namespace ACRallyVR
                     "• Si l'image saccade ou se fige : dans les options graphiques du jeu, " +
                     "désactivez la « génération d'images » (Frame Generation).",
                     "ACRally-VR", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (AntivirusException ex)
+            {
+                AppFolders.WriteLog("ERREUR : " + ex.Message);
+                statusLabel.ForeColor = Red;
+                statusLabel.Text = "Bloqué par l'antivirus.";
+                ShowAntivirusHelp(ex.Message);
             }
             catch (Exception ex)
             {
@@ -262,24 +268,19 @@ namespace ACRallyVR
             }
         }
 
-        /// <summary>Au tout premier lancement : exception Windows Defender pour le dossier UEVR.</summary>
-        void AskDefenderExclusionOnce()
+        /// <summary>Explique comment autoriser UEVR et ouvre Sécurité Windows.</summary>
+        void ShowAntivirusHelp(string problem)
         {
-            if (DefenderHelper.AlreadyDone) return;
-            var answer = MessageBox.Show(this,
-                "UEVR, le programme qui ajoute la VR au jeu, est souvent pris à tort pour un virus " +
-                "par Windows Defender, car il se « greffe » au jeu.\n\n" +
-                "Pour éviter qu'il soit bloqué, ACRally-VR peut ajouter une exception pour ce seul dossier :\n" +
-                AppFolders.Uevr + "\n\n" +
-                "Windows va vous demander l'autorisation. Ajouter l'exception ?",
-                "ACRally-VR – Antivirus", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            try { Clipboard.SetText(AppFolders.Uevr); } catch (Exception) { }
+            var answer = MessageBox.Show(this, problem + "\n\n" + AntivirusException.Steps +
+                "\n\nOuvrir Sécurité Windows maintenant ?",
+                "ACRally-VR – Antivirus", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (answer != DialogResult.Yes) return;
-            statusLabel.Text = "Ajout de l'exception antivirus…";
-            if (!DefenderHelper.AddExclusion(AppFolders.Uevr))
-                MessageBox.Show(this,
-                    "L'exception n'a pas pu être ajoutée (refusée, ou autre antivirus que Windows Defender).\n" +
-                    "On continue quand même. Si votre antivirus bloque UEVR, ajoutez ce dossier en exception :\n" +
-                    AppFolders.Uevr, "ACRally-VR – Antivirus", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            try { System.Diagnostics.Process.Start("windowsdefender://threatsettings"); }
+            catch (Exception)
+            {
+                try { System.Diagnostics.Process.Start("windowsdefender:"); } catch (Exception) { }
+            }
         }
     }
 }

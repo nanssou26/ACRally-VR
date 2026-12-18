@@ -41,6 +41,8 @@ Rien à installer : le programme fonctionne avec Windows 10 et 11 tels quels.
 ### Important
 
 - **VR en solo uniquement.** N'injectez pas la VR en multijoueur.
+- **Antivirus** : UEVR « se greffe » au jeu, et les antivirus le prennent parfois à tort pour un virus. Si c'est le cas, ACRally-VR explique comment l'autoriser.
+- Avant de jouer, **désactivez le HDR et la génération d'images (Frame Generation)** dans les options du jeu. ACRally-VR essaie de les couper automatiquement.
 - ACRally-VR n'est pas un produit officiel de Supernova Games, 505 Games ou Kunos Simulazioni.
 - UEVR appartient à praydog. ACRally-VR ne contient pas UEVR, il le télécharge depuis sa page officielle.
 
@@ -80,6 +82,8 @@ Nothing to install: works on Windows 10 and 11 out of the box.
 ### Important
 
 - **Single-player VR only.** Do not inject VR in multiplayer.
+- **Antivirus**: UEVR hooks into the game, so antivirus software sometimes flags it by mistake. If that happens, ACRally-VR explains how to allow it.
+- Before playing, **turn off HDR and Frame Generation** in the game settings. ACRally-VR tries to disable them automatically.
 - ACRally-VR is not an official product of Supernova Games, 505 Games or Kunos Simulazioni.
 - UEVR belongs to praydog. ACRally-VR does not include UEVR; it downloads it from its official page.
 
