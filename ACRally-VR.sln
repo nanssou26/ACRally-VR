@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{33BA7080-5B43-444D-95C8-43B7AC9BC479}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ACRallyVR", "src\ACRallyVR\ACRallyVR.csproj", "{29262703-8598-4E8D-8E50-6A8EFD065F64}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{B59AF4E5-18D4-47CD-8091-D4393F56F766}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ACRallyVR.Tests", "tests\ACRallyVR.Tests\ACRallyVR.Tests.csproj", "{6CF16705-F0E0-49D1-91ED-6BE83481247C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{29262703-8598-4E8D-8E50-6A8EFD065F64}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{29262703-8598-4E8D-8E50-6A8EFD065F64}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{29262703-8598-4E8D-8E50-6A8EFD065F64}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{29262703-8598-4E8D-8E50-6A8EFD065F64}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6CF16705-F0E0-49D1-91ED-6BE83481247C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6CF16705-F0E0-49D1-91ED-6BE83481247C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6CF16705-F0E0-49D1-91ED-6BE83481247C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6CF16705-F0E0-49D1-91ED-6BE83481247C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{29262703-8598-4E8D-8E50-6A8EFD065F64} = {33BA7080-5B43-444D-95C8-43B7AC9BC479}
+		{6CF16705-F0E0-49D1-91ED-6BE83481247C} = {B59AF4E5-18D4-47CD-8091-D4393F56F766}
+	EndGlobalSection
+EndGlobal
