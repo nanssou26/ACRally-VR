@@ -107,10 +107,12 @@ namespace ACRallyVR.Platform
             }
 
             // Réglages de départ : une seule fois par jeu (marqueur dans le dossier du profil).
-            var marker = Path.Combine(profile, "acrally-vr-defaults-1.txt");
+            // (version 2 : la version 1 baissait la résolution à 80 %, on l'annule.)
+            var marker = Path.Combine(profile, "acrally-vr-defaults-2.txt");
             if (File.Exists(marker)) return;
             var config = Path.Combine(profile, "config.txt");
             var text = File.Exists(config) ? File.ReadAllText(config) : "";
+            text = Uevr.UndoOldResolutionScale(text);
             File.WriteAllText(config, Uevr.ApplyConfig(text, Uevr.DefaultConfig));
             File.WriteAllText(marker, "Réglages ACRally-VR appliqués le " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "\r\n");
             AppFolders.WriteLog("Réglages UEVR de départ appliqués : " + config);

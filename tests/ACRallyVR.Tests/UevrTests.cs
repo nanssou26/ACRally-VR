@@ -78,24 +78,52 @@ namespace ACRallyVR.Tests
         [Fact]
         public void ConfigRemplaceLesValeursExistantes()
         {
-            var cfg = "FrameworkConfig_MenuOpen=true\r\nOpenXR_ResolutionScale=1.000000\r\nVR_RenderingMethod=0\r\n";
+            var cfg = "FrameworkConfig_MenuOpen=true\r\nOpenXR_ResolutionScale=1.300000\r\nVR_RenderingMethod=0\r\n";
             var result = Uevr.ApplyConfig(cfg, Uevr.DefaultConfig);
-            Assert.Equal("FrameworkConfig_MenuOpen=false\nOpenXR_ResolutionScale=0.800000\nVR_RenderingMethod=0\n", result);
+            Assert.Equal("FrameworkConfig_MenuOpen=false\nOpenXR_ResolutionScale=1.300000\nVR_RenderingMethod=0\n", result);
         }
 
         [Fact]
         public void ConfigCreeSiVide()
         {
-            var result = Uevr.ApplyConfig("", Uevr.DefaultConfig);
-            Assert.Equal("OpenXR_ResolutionScale=0.800000\nFrameworkConfig_MenuOpen=false\n", result);
+            Assert.Equal("FrameworkConfig_MenuOpen=false\n", Uevr.ApplyConfig("", Uevr.DefaultConfig));
         }
 
         [Fact]
         public void ConfigNeConfondPasLesClesProches()
         {
-            var result = Uevr.ApplyConfig("OpenXR_ResolutionScaleX=2\n", Uevr.DefaultConfig);
-            Assert.StartsWith("OpenXR_ResolutionScaleX=2\nOpenXR_ResolutionScale=0.800000", result);
+            var result = Uevr.ApplyConfig("FrameworkConfig_MenuOpenX=true\n", Uevr.DefaultConfig);
+            Assert.Equal("FrameworkConfig_MenuOpenX=true\nFrameworkConfig_MenuOpen=false\n", result);
         }
+
+        [Fact]
+        public void NeTouchePlusALaResolution()
+        {
+            Assert.DoesNotContain(Uevr.DefaultConfig, kv => kv.Key == "OpenXR_ResolutionScale");
+        }
+
+        [Fact]
+        public void AnnuleLaResolution80PourcentDesAnciennesVersions()
+        {
+            Assert.Equal("A=1\nOpenXR_ResolutionScale=1.000000\n",
+                Uevr.UndoOldResolutionScale("A=1\r\nOpenXR_ResolutionScale=0.800000\r\n"));
+        }
+
+        [Fact]
+        public void GardeLaResolutionChoisieParLeJoueur()
+        {
+            Assert.Equal("OpenXR_ResolutionScale=1.200000\n",
+                Uevr.UndoOldResolutionScale("OpenXR_ResolutionScale=1.200000\n"));
+        }
+
+        [Fact]
+        public void ScriptAjouteUnPeuDeNettete() =>
+            Assert.Contains("r.Tonemapper.Sharpen 0.5", Uevr.DefaultUserScript);
+
+        [Fact]
+        public void ScriptMisAJourDepuisLaV023() =>
+            Assert.True(Uevr.ShouldWriteUserScript(
+                "r.EyeAdaptationQuality 0\r\nr.Streamline.DLSSG.Enable 0\r\nr.FidelityFX.FI.Enabled 0\r\nr.HDR.EnableHDROutput 0\r\n"));
 
         [Fact]
         public void UtiliseLaVersionNightly()

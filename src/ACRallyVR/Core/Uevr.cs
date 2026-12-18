@@ -80,7 +80,8 @@ namespace ACRallyVR.Core
             "r.EyeAdaptationQuality 0\r\n" +        // image trop lumineuse au démarrage
             "r.Streamline.DLSSG.Enable 0\r\n" +     // génération d'images DLSS : gèle le PC en VR
             "r.FidelityFX.FI.Enabled 0\r\n" +       // génération d'images FSR 3 : idem
-            "r.HDR.EnableHDROutput 0\r\n";          // HDR : image blanchâtre et sans couleurs dans le casque
+            "r.HDR.EnableHDROutput 0\r\n" +         // HDR : image blanchâtre et sans couleurs dans le casque
+            "r.Tonemapper.Sharpen 0.5\r\n";         // léger renforcement de netteté (le DLSS adoucit l'image en VR)
 
         /// <summary>Anciennes versions de notre user_script.txt (on peut les remplacer sans risque).</summary>
         static readonly string[] PreviousUserScripts =
@@ -88,6 +89,8 @@ namespace ACRallyVR.Core
             "r.EyeAdaptationQuality 0\r\n",
             // V0.2.2
             "r.EyeAdaptationQuality 0\r\nr.Streamline.DLSSG.Enable 0\r\nr.FidelityFX.FI.Enabled 0\r\n",
+            // V0.2.3
+            "r.EyeAdaptationQuality 0\r\nr.Streamline.DLSSG.Enable 0\r\nr.FidelityFX.FI.Enabled 0\r\nr.HDR.EnableHDROutput 0\r\n",
         };
 
         /// <summary>
@@ -112,11 +115,25 @@ namespace ACRallyVR.Core
         /// </summary>
         public static readonly KeyValuePair<string, string>[] DefaultConfig =
         {
-            // 100 % = 4544 x 2464 sur Quest 3 : trop lourd pour la plupart des PC.
-            new KeyValuePair<string, string>("OpenXR_ResolutionScale", "0.800000"),
+            // Pas de réglage de résolution : l'application du casque (Meta, VD, SteamVR) la choisit
+            // déjà selon la carte graphique. Une baisse ici s'y ajoute et rend l'image floue.
             // Le menu UEVR ne s'ouvre plus tout seul devant les yeux (touche Inser pour l'ouvrir).
             new KeyValuePair<string, string>("FrameworkConfig_MenuOpen", "false"),
         };
+
+        /// <summary>
+        /// Les V0.2.2 et V0.2.3 mettaient la résolution UEVR à 80 % (image floue) :
+        /// on remet 100 % si la valeur est toujours celle que nous avions posée.
+        /// </summary>
+        public static string UndoOldResolutionScale(string config)
+        {
+            if (config == null) return null;
+            var lines = config.Replace("\r\n", "\n").Split('\n');
+            for (var i = 0; i < lines.Length; i++)
+                if (lines[i].Trim() == "OpenXR_ResolutionScale=0.800000")
+                    lines[i] = "OpenXR_ResolutionScale=1.000000";
+            return string.Join("\n", lines);
+        }
 
         /// <summary>Applique nos réglages à un config.txt (texte « clé=valeur » par ligne).</summary>
         public static string ApplyConfig(string existing, IEnumerable<KeyValuePair<string, string>> values)
