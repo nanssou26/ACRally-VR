@@ -35,6 +35,11 @@ namespace ACRallyVR.Platform
             bool launchedNow = proc == null;
             if (launchedNow)
             {
+                // Jeu fermé : on peut préparer ses réglages pour la VR.
+                progress("Préparation des réglages du jeu pour la VR…");
+                try { GameSettingsSwitcher.ApplyForVr(processName); }
+                catch (Exception ex) { AppFolders.WriteLog("Réglages du jeu non modifiés : " + ex.Message); }
+
                 progress("Lancement du jeu…");
                 Process.Start("steam://rungameid/" + SteamLibrary.GameAppId);
             }
@@ -85,6 +90,15 @@ namespace ACRallyVR.Platform
                 }
             });
             AppFolders.WriteLog("VR activée");
+
+            // Quand le joueur quitte le jeu : remettre ses réglages pour l'écran.
+            var running = proc;
+            _ = Task.Run(async () =>
+            {
+                try { running.WaitForExit(); } catch (Exception) { }
+                await Task.Delay(3000);   // laisser le jeu finir d'écrire ses fichiers
+                GameSettingsSwitcher.RestoreIfPending(processName);
+            });
             progress("VR activée ! Mettez votre casque.");
         }
 

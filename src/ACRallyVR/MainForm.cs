@@ -167,6 +167,9 @@ namespace ACRallyVR
         {
             if (game != null && game.Executable != null)
             {
+                // Session VR précédente terminée (outil fermé entre-temps) : réglages d'origine.
+                var project = Uevr.ProfileFolderName(game.Executable);
+                Task.Run(() => GameSettingsSwitcher.RestoreIfPending(project));
                 gameTitle.Text = "✔  Assetto Corsa Rally trouvé";
                 gameTitle.ForeColor = Green;
                 gameDetail.Text = ShortPath(game.Folder);
@@ -241,8 +244,10 @@ namespace ACRallyVR
                     "La VR est activée ! Mettez votre casque.\n\n" +
                     "• Menu VR (réglages) : touche Inser du clavier, ou L3 + R3 à la manette.\n" +
                     "• Si l'image est mal placée dans la voiture : réglez la caméra dans le menu pause du jeu.\n" +
-                    "• Si l'image saccade ou se fige : dans les options graphiques du jeu, " +
-                    "désactivez la « génération d'images » (Frame Generation).",
+                    "• Luminosité, HDR et génération d'images sont réglés pour la VR. " +
+                    "Vos réglages habituels reviennent quand vous quittez le jeu (gardez ACRally-VR ouvert).\n" +
+                    "• Image trop claire ou trop sombre ? Changez la luminosité dans le jeu : " +
+                    "elle sera retenue pour vos prochaines sessions VR.",
                     "ACRally-VR", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (AntivirusException ex)
