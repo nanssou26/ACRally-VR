@@ -77,7 +77,8 @@ namespace ACRallyVR.Core
         /// Commandes lancées par UEVR dès que la VR démarre (user_script.txt).
         /// </summary>
         public const string DefaultUserScript =
-            "r.EyeAdaptationQuality 0\r\n" +        // image trop lumineuse au démarrage
+            // Pas de r.EyeAdaptationQuality 0 (conseillé par d'anciens guides) : sans exposition
+            // automatique, les zones claires (neige, route au soleil) sont « brûlées ».
             "r.Streamline.DLSSG.Enable 0\r\n" +     // génération d'images DLSS : gèle le PC en VR
             "r.FidelityFX.FI.Enabled 0\r\n" +       // génération d'images FSR 3 : idem
             "r.HDR.EnableHDROutput 0\r\n" +         // HDR : image blanchâtre et sans couleurs dans le casque
@@ -91,6 +92,8 @@ namespace ACRallyVR.Core
             "r.EyeAdaptationQuality 0\r\nr.Streamline.DLSSG.Enable 0\r\nr.FidelityFX.FI.Enabled 0\r\n",
             // V0.2.3
             "r.EyeAdaptationQuality 0\r\nr.Streamline.DLSSG.Enable 0\r\nr.FidelityFX.FI.Enabled 0\r\nr.HDR.EnableHDROutput 0\r\n",
+            // V0.2.4 à V0.3.0
+            "r.EyeAdaptationQuality 0\r\nr.Streamline.DLSSG.Enable 0\r\nr.FidelityFX.FI.Enabled 0\r\nr.HDR.EnableHDROutput 0\r\nr.Tonemapper.Sharpen 0.5\r\n",
         };
 
         /// <summary>

@@ -46,10 +46,18 @@ namespace ACRallyVR.Tests
         [Fact]
         public void ScriptCorrigeLaLuminositeEtCoupeLaGenerationDImages()
         {
-            Assert.Contains("r.EyeAdaptationQuality 0", Uevr.DefaultUserScript);
             Assert.Contains("r.Streamline.DLSSG.Enable 0", Uevr.DefaultUserScript);
             Assert.Contains("r.FidelityFX.FI.Enabled 0", Uevr.DefaultUserScript);
         }
+
+        [Fact]
+        public void ScriptGardeLExpositionAutomatique() =>
+            Assert.DoesNotContain("EyeAdaptation", Uevr.DefaultUserScript);
+
+        [Fact]
+        public void ScriptMisAJourDepuisLaV030() =>
+            Assert.True(Uevr.ShouldWriteUserScript(
+                "r.EyeAdaptationQuality 0\r\nr.Streamline.DLSSG.Enable 0\r\nr.FidelityFX.FI.Enabled 0\r\nr.HDR.EnableHDROutput 0\r\nr.Tonemapper.Sharpen 0.5\r\n"));
 
         [Fact]
         public void ScriptCoupeLeHDR() =>
