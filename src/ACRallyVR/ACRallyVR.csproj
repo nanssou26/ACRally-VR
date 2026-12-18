@@ -9,10 +9,11 @@
     <PlatformTarget>x64</PlatformTarget>
     <AssemblyName>ACRally-VR</AssemblyName>
     <RootNamespace>ACRallyVR</RootNamespace>
-    <Version>0.3.3</Version>
+    <Version>0.4.0</Version>
     <Product>ACRally-VR</Product>
     <Description>Assetto Corsa Rally en VR en un clic</Description>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <ApplicationIcon>acr-vr.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>

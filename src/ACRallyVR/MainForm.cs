@@ -4,16 +4,17 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using ACRallyVR.Core;
 using ACRallyVR.Platform;
+using ACRallyVR.Ui;
 
 namespace ACRallyVR
 {
-    /// <summary>Fenêtre principale : un seul gros bouton, deux voyants (jeu, casque).</summary>
+    /// <summary>Fenêtre principale : logo, trois encadrés (jeu, casque, réglages) et un gros bouton.</summary>
     public sealed class MainForm : Form
     {
-        static readonly Color Green = Color.FromArgb(46, 160, 67);
-        static readonly Color Red = Color.FromArgb(207, 34, 46);
-        static readonly Color Orange = Color.FromArgb(210, 120, 0);
-        static readonly Color Grey = Color.FromArgb(110, 110, 110);
+        static readonly Color Green = Theme.Ok;
+        static readonly Color Red = Theme.Error;
+        static readonly Color Orange = Theme.Warn;
+        static readonly Color Grey = Theme.TextDim;
 
         readonly Label gameTitle = new Label();
         readonly Label gameDetail = new Label();
@@ -35,81 +36,63 @@ namespace ACRallyVR
 
         public MainForm()
         {
-            Text = "ACRally-VR";
+            var version = typeof(MainForm).Assembly.GetName().Version;
+            Text = "ACR VR";
             SuspendLayout();
             // Tailles écrites pour un écran à 100 % : Windows les agrandit
             // automatiquement à 125 % / 150 % (sinon les textes sont coupés).
             AutoScaleDimensions = new SizeF(96f, 96f);
             AutoScaleMode = AutoScaleMode.Dpi;
-            Font = new Font("Segoe UI", 10f);
+            Font = Theme.Ui(10f);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
-            ClientSize = new Size(600, 600);
-            BackColor = Color.White;
+            ClientSize = new Size(600, 680);
+            BackColor = Theme.Background;
+            ForeColor = Theme.Text;
+            try { Icon = LogoControl.MakeIcon(); } catch (Exception) { }
 
-            var title = new Label
+            var logo = new LogoControl
             {
-                Text = "Assetto Corsa Rally en VR",
-                Font = new Font("Segoe UI", 16f, FontStyle.Bold),
-                AutoSize = false, Dock = DockStyle.Top, Height = 44,
-                TextAlign = ContentAlignment.MiddleCenter
+                Dock = DockStyle.Top, Height = 112,
+                Subtitle = "Assetto Corsa Rally en réalité virtuelle"
             };
 
             var layout = new TableLayoutPanel
             {
-                Dock = DockStyle.Fill, Padding = new Padding(20, 6, 20, 10),
-                ColumnCount = 1, RowCount = 10
+                Dock = DockStyle.Fill, Padding = new Padding(20, 4, 20, 8),
+                ColumnCount = 1, RowCount = 7, BackColor = Theme.Background
             };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
+            // --- Encadré « Jeu »
             StyleTitle(gameTitle);
-            StyleDetail(gameDetail, 26);
+            StyleDetail(gameDetail, 24);
+            var gameCard = Card(76, Caption("JEU"), gameTitle, gameDetail);
+
+            // --- Encadré « Casque »
             StyleTitle(headsetTitle);
-            StyleDetail(headsetDetail, 96);
+            StyleDetail(headsetDetail, 72);
+            var headsetCard = Card(130, Caption("CASQUE"), headsetTitle, headsetDetail);
 
-            playButton.Text = "Jouer en VR";
-            playButton.Font = new Font("Segoe UI", 15f, FontStyle.Bold);
-            playButton.Height = 58;
-            playButton.Dock = DockStyle.Top;
-            playButton.FlatStyle = FlatStyle.Flat;
-            playButton.FlatAppearance.BorderSize = 0;
-            playButton.ForeColor = Color.White;
-            playButton.Margin = new Padding(0, 10, 0, 4);
-            playButton.Click += OnPlay;
-
-            recheckButton.Text = "Revérifier";
-            recheckButton.AutoSize = true;
-            recheckButton.Anchor = AnchorStyles.None;
-            recheckButton.Click += (s, e) => { StartGameSearch(); RefreshHeadset(); };
-
-            // Choix du mode VR (OpenXR recommandé, SteamVR en option).
-            var modePanel = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Top, Height = 34, WrapContents = false,
-                Margin = new Padding(18, 4, 0, 0)
-            };
-            var modeLabel = new Label { Text = "Mode VR :", AutoSize = true, Margin = new Padding(0, 6, 8, 0) };
-            openXrRadio.Text = "OpenXR (recommandé)";
-            openXrRadio.AutoSize = true;
-            steamVrRadio.Text = "SteamVR";
-            steamVrRadio.AutoSize = true;
-            steamVrRadio.Margin = new Padding(16, 3, 0, 0);
+            // --- Encadré « Réglages » : mode VR + touche pour recentrer
+            var modeRow = Row();
+            modeRow.Controls.Add(RowLabel("Mode VR"));
+            StyleRadio(openXrRadio, "OpenXR (recommandé)");
+            StyleRadio(steamVrRadio, "SteamVR");
+            steamVrRadio.Margin = new Padding(14, 3, 0, 0);
             openXrRadio.Checked = mode == VrMode.OpenXR;
             steamVrRadio.Checked = mode == VrMode.SteamVR;
             openXrRadio.CheckedChanged += OnModeChanged;
-            modePanel.Controls.Add(modeLabel);
-            modePanel.Controls.Add(openXrRadio);
-            modePanel.Controls.Add(steamVrRadio);
+            modeRow.Controls.Add(openXrRadio);
+            modeRow.Controls.Add(steamVrRadio);
 
-            // Touche pour recentrer la vue VR (plus pratique que le menu UEVR).
-            var recenterPanel = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Top, Height = 34, WrapContents = false,
-                Margin = new Padding(18, 0, 0, 0)
-            };
-            var recenterLabel = new Label { Text = "Touche pour recentrer la vue :", AutoSize = true, Margin = new Padding(0, 6, 8, 0) };
+            var recenterRow = Row();
+            recenterRow.Controls.Add(RowLabel("Recentrer la vue"));
             recenterBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            recenterBox.FlatStyle = FlatStyle.Flat;
+            recenterBox.BackColor = Theme.Background;
+            recenterBox.ForeColor = Theme.Text;
             recenterBox.Width = 140;
             var savedKey = Settings.LoadRecenterKey();
             foreach (var k in Uevr.RecenterKeys)
@@ -120,33 +103,57 @@ namespace ACRallyVR
             if (recenterBox.SelectedIndex < 0) recenterBox.SelectedIndex = 0;
             recenterBox.SelectedIndexChanged += (s, e) =>
                 Settings.SaveRecenterKey(Uevr.RecenterKeys[recenterBox.SelectedIndex].Value);
-            recenterPanel.Controls.Add(recenterLabel);
-            recenterPanel.Controls.Add(recenterBox);
+            recenterRow.Controls.Add(recenterBox);
+            var settingsCard = Card(108, Caption("RÉGLAGES"), modeRow, recenterRow);
 
-            var warning = new Label
-            {
-                Text = "La VR fonctionne en solo uniquement. Ne l'utilisez pas en multijoueur.",
-                ForeColor = Grey, AutoSize = false, Dock = DockStyle.Top, Height = 40,
-                TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 8.5f)
-            };
+            // --- Gros bouton rouge
+            playButton.Text = "JOUER EN VR";
+            playButton.Font = Theme.Ui(15f, FontStyle.Bold);
+            playButton.Height = 62;
+            playButton.Dock = DockStyle.Top;
+            playButton.FlatStyle = FlatStyle.Flat;
+            playButton.FlatAppearance.BorderSize = 0;
+            playButton.FlatAppearance.MouseOverBackColor = Theme.AccentHover;
+            playButton.FlatAppearance.MouseDownBackColor = Theme.Accent;
+            playButton.ForeColor = Color.White;
+            playButton.Cursor = Cursors.Hand;
+            playButton.Margin = new Padding(0, 12, 0, 4);
+            playButton.Click += OnPlay;
 
-            layout.Controls.Add(gameTitle);
-            layout.Controls.Add(gameDetail);
-            layout.Controls.Add(headsetTitle);
-            layout.Controls.Add(headsetDetail);
-            layout.Controls.Add(modePanel);
-            layout.Controls.Add(recenterPanel);
             statusLabel.AutoSize = false; statusLabel.Dock = DockStyle.Top; statusLabel.Height = 26;
             statusLabel.TextAlign = ContentAlignment.MiddleCenter;
-            statusLabel.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
-            statusLabel.ForeColor = Color.FromArgb(30, 90, 170);
+            statusLabel.Font = Theme.Ui(10f, FontStyle.Bold);
+            statusLabel.ForeColor = Theme.Info;
+
+            recheckButton.Text = "Revérifier";
+            recheckButton.AutoSize = true;
+            recheckButton.Anchor = AnchorStyles.None;
+            recheckButton.FlatStyle = FlatStyle.Flat;
+            recheckButton.FlatAppearance.BorderColor = Theme.CardBorder;
+            recheckButton.FlatAppearance.MouseOverBackColor = Theme.Card;
+            recheckButton.ForeColor = Theme.Text;
+            recheckButton.BackColor = Theme.Background;
+            recheckButton.Cursor = Cursors.Hand;
+            recheckButton.Click += (s, e) => { StartGameSearch(); RefreshHeadset(); };
+
+            var footer = new Label
+            {
+                Text = "VR en solo uniquement, pas en multijoueur.   ·   Outil non officiel   ·   v" +
+                       version.Major + "." + version.Minor + "." + version.Build,
+                ForeColor = Grey, AutoSize = false, Dock = DockStyle.Top, Height = 30,
+                TextAlign = ContentAlignment.MiddleCenter, Font = Theme.Ui(8.5f)
+            };
+
+            layout.Controls.Add(gameCard);
+            layout.Controls.Add(headsetCard);
+            layout.Controls.Add(settingsCard);
             layout.Controls.Add(playButton);
             layout.Controls.Add(statusLabel);
             layout.Controls.Add(recheckButton);
-            layout.Controls.Add(warning);
+            layout.Controls.Add(footer);
 
             Controls.Add(layout);
-            Controls.Add(title);
+            Controls.Add(logo);
 
             headsetTimer.Tick += (s, e) => RefreshHeadset();
             Load += (s, e) => { StartGameSearch(); RefreshHeadset(); headsetTimer.Start(); };
@@ -154,19 +161,58 @@ namespace ACRallyVR
             ResumeLayout(true);
         }
 
+        // ---------- Petits outils de mise en page ----------
+
+        /// <summary>Encadré arrondi ; les éléments sont empilés de haut en bas.</summary>
+        static CardPanel Card(int height, params Control[] items)
+        {
+            var card = new CardPanel { Dock = DockStyle.Top, Height = height, Margin = new Padding(0, 6, 0, 6) };
+            for (var i = items.Length - 1; i >= 0; i--)
+            {
+                items[i].Dock = DockStyle.Top;
+                if (items[i].BackColor != Theme.Background) items[i].BackColor = Theme.Card;
+                card.Controls.Add(items[i]);
+            }
+            return card;
+        }
+
+        static Label Caption(string text) => new Label
+        {
+            Text = text, AutoSize = false, Height = 18, ForeColor = Theme.Accent,
+            Font = Theme.Ui(8f, FontStyle.Bold), BackColor = Theme.Card
+        };
+
+        static FlowLayoutPanel Row() => new FlowLayoutPanel
+        {
+            Height = 34, WrapContents = false, BackColor = Theme.Card, Padding = new Padding(0, 4, 0, 0)
+        };
+
+        static Label RowLabel(string text) => new Label
+        {
+            Text = text, AutoSize = false, Width = 140, Height = 26, ForeColor = Theme.TextDim,
+            TextAlign = ContentAlignment.MiddleLeft, BackColor = Theme.Card, Margin = new Padding(0, 0, 6, 0)
+        };
+
+        static void StyleRadio(RadioButton r, string text)
+        {
+            r.Text = text; r.AutoSize = true; r.ForeColor = Theme.Text; r.BackColor = Theme.Card;
+            r.Margin = new Padding(0, 3, 0, 0); r.Cursor = Cursors.Hand;
+        }
+
         static void StyleTitle(Label l)
         {
-            l.AutoSize = false; l.Dock = DockStyle.Top; l.Height = 30;
+            l.AutoSize = false; l.Height = 28;
             l.AutoEllipsis = true; // « … » + bulle avec le texte complet si trop long
-            l.Font = new Font("Segoe UI", 11.5f, FontStyle.Bold);
-            l.Margin = new Padding(0, 8, 0, 0);
+            l.Font = Theme.Ui(11.5f, FontStyle.Bold);
+            l.BackColor = Theme.Card;
         }
 
         static void StyleDetail(Label l, int height)
         {
-            l.AutoSize = false; l.Dock = DockStyle.Top; l.Height = height;
-            l.ForeColor = Grey; l.Margin = new Padding(22, 0, 0, 0);
+            l.AutoSize = false; l.Height = height;
+            l.ForeColor = Grey; l.Padding = new Padding(24, 0, 0, 0);
             l.AutoEllipsis = true;
+            l.BackColor = Theme.Card;
         }
 
         // ---------- Jeu ----------
@@ -250,7 +296,7 @@ namespace ACRallyVR
         void UpdatePlayButton()
         {
             playButton.Enabled = CanPlay;
-            playButton.BackColor = CanPlay ? Green : Color.FromArgb(190, 190, 190);
+            playButton.BackColor = CanPlay ? Theme.Accent : Theme.Disabled;
         }
 
         async void OnPlay(object sender, EventArgs e)
