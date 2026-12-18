@@ -58,8 +58,22 @@ namespace ACRallyVR.Core
                 .FirstOrDefault();
             if (shipping != null) return shipping;
 
+            // Assetto Corsa Rally : « acr\Binaries\Win64\acr.exe » (nom non standard).
+            var binaries = list
+                .Where(p => IsGameBinariesWin64(p))
+                .OrderBy(p => p.Length)
+                .FirstOrDefault();
+            if (binaries != null) return binaries;
+
             // Sinon : le .exe le moins profond (lanceur à la racine du jeu).
             return list.OrderBy(p => p.Count(c => c == '\\' || c == '/')).ThenBy(p => p.Length).FirstOrDefault();
+        }
+
+        /// <summary>Exe dans « X\Binaries\Win64 » (hors dossier Engine du moteur).</summary>
+        static bool IsGameBinariesWin64(string path)
+        {
+            var p = path.Replace('/', '\\').ToLowerInvariant();
+            return p.Contains("\\binaries\\win64\\") && !p.Contains("\\engine\\");
         }
 
         static bool IsHelperExe(string path)

@@ -21,21 +21,28 @@ namespace ACRallyVR
         readonly Label headsetDetail = new Label();
         readonly Button playButton = new Button();
         readonly Button recheckButton = new Button();
+        readonly RadioButton openXrRadio = new RadioButton();
+        readonly RadioButton steamVrRadio = new RadioButton();
         readonly Timer headsetTimer = new Timer { Interval = 3000 };
 
         GameInstall game;
         HeadsetStatus headset;
         bool searchingGame;
+        VrMode mode = Settings.LoadMode();
 
         public MainForm()
         {
             Text = "ACRally-VR";
-            Font = new Font("Segoe UI", 10f);
+            SuspendLayout();
+            // Tailles écrites pour un écran à 100 % : Windows les agrandit
+            // automatiquement à 125 % / 150 % (sinon les textes sont coupés).
+            AutoScaleDimensions = new SizeF(96f, 96f);
             AutoScaleMode = AutoScaleMode.Dpi;
+            Font = new Font("Segoe UI", 10f);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
-            ClientSize = new Size(560, 430);
+            ClientSize = new Size(600, 520);
             BackColor = Color.White;
 
             var title = new Label
@@ -49,12 +56,12 @@ namespace ACRallyVR
             var layout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill, Padding = new Padding(20, 6, 20, 10),
-                ColumnCount = 1, RowCount = 7
+                ColumnCount = 1, RowCount = 8
             };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
             StyleTitle(gameTitle);
-            StyleDetail(gameDetail, 36);
+            StyleDetail(gameDetail, 26);
             StyleTitle(headsetTitle);
             StyleDetail(headsetDetail, 96);
 
@@ -73,10 +80,29 @@ namespace ACRallyVR
             recheckButton.Anchor = AnchorStyles.None;
             recheckButton.Click += (s, e) => { StartGameSearch(); RefreshHeadset(); };
 
+            // Choix du mode VR (OpenXR recommandé, SteamVR en option).
+            var modePanel = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top, Height = 34, WrapContents = false,
+                Margin = new Padding(18, 4, 0, 0)
+            };
+            var modeLabel = new Label { Text = "Mode VR :", AutoSize = true, Margin = new Padding(0, 6, 8, 0) };
+            openXrRadio.Text = "OpenXR (recommandé)";
+            openXrRadio.AutoSize = true;
+            steamVrRadio.Text = "SteamVR";
+            steamVrRadio.AutoSize = true;
+            steamVrRadio.Margin = new Padding(16, 3, 0, 0);
+            openXrRadio.Checked = mode == VrMode.OpenXR;
+            steamVrRadio.Checked = mode == VrMode.SteamVR;
+            openXrRadio.CheckedChanged += OnModeChanged;
+            modePanel.Controls.Add(modeLabel);
+            modePanel.Controls.Add(openXrRadio);
+            modePanel.Controls.Add(steamVrRadio);
+
             var warning = new Label
             {
                 Text = "La VR fonctionne en solo uniquement. Ne l'utilisez pas en multijoueur.",
-                ForeColor = Grey, AutoSize = false, Dock = DockStyle.Top, Height = 24,
+                ForeColor = Grey, AutoSize = false, Dock = DockStyle.Top, Height = 40,
                 TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 8.5f)
             };
 
@@ -84,6 +110,7 @@ namespace ACRallyVR
             layout.Controls.Add(gameDetail);
             layout.Controls.Add(headsetTitle);
             layout.Controls.Add(headsetDetail);
+            layout.Controls.Add(modePanel);
             layout.Controls.Add(playButton);
             layout.Controls.Add(recheckButton);
             layout.Controls.Add(warning);
@@ -94,11 +121,13 @@ namespace ACRallyVR
             headsetTimer.Tick += (s, e) => RefreshHeadset();
             Load += (s, e) => { StartGameSearch(); RefreshHeadset(); headsetTimer.Start(); };
             FormClosed += (s, e) => headsetTimer.Stop();
+            ResumeLayout(true);
         }
 
         static void StyleTitle(Label l)
         {
-            l.AutoSize = false; l.Dock = DockStyle.Top; l.Height = 28;
+            l.AutoSize = false; l.Dock = DockStyle.Top; l.Height = 30;
+            l.AutoEllipsis = true; // « … » + bulle avec le texte complet si trop long
             l.Font = new Font("Segoe UI", 11.5f, FontStyle.Bold);
             l.Margin = new Padding(0, 8, 0, 0);
         }
@@ -107,6 +136,7 @@ namespace ACRallyVR
         {
             l.AutoSize = false; l.Dock = DockStyle.Top; l.Height = height;
             l.ForeColor = Grey; l.Margin = new Padding(22, 0, 0, 0);
+            l.AutoEllipsis = true;
         }
 
         // ---------- Jeu ----------
@@ -132,7 +162,7 @@ namespace ACRallyVR
             {
                 gameTitle.Text = "✔  Assetto Corsa Rally trouvé";
                 gameTitle.ForeColor = Green;
-                gameDetail.Text = game.Folder;
+                gameDetail.Text = ShortPath(game.Folder);
             }
             else if (game != null)
             {
@@ -149,19 +179,35 @@ namespace ACRallyVR
             UpdatePlayButton();
         }
 
+        /// <summary>« D:\…\common\Assetto Corsa Rally » : la fin du chemin reste lisible.</summary>
+        static string ShortPath(string path)
+        {
+            var parts = path.Split('\\');
+            if (parts.Length <= 4) return path;
+            return parts[0] + "\\…\\" + string.Join("\\", parts, parts.Length - 2, 2);
+        }
+
         // ---------- Casque ----------
 
         void RefreshHeadset()
         {
-            Task.Run(() => HeadsetProbe.Check()).ContinueWith(t =>
+            var wanted = mode;
+            Task.Run(() => HeadsetProbe.Check(wanted)).ContinueWith(t =>
             {
-                if (t.IsFaulted || IsDisposed) return;
+                if (t.IsFaulted || IsDisposed || t.Result.Mode != mode) return;
                 headset = t.Result;
                 headsetTitle.Text = (headset.Ready ? "✔  " : headset.Connection == Connection.None ? "✖  " : "!  ") + headset.Title;
                 headsetTitle.ForeColor = headset.Ready ? Green : headset.Connection == Connection.None ? Red : Orange;
                 headsetDetail.Text = headset.Advice;
                 UpdatePlayButton();
             }, TaskScheduler.FromCurrentSynchronizationContext());
+        }
+
+        void OnModeChanged(object sender, EventArgs e)
+        {
+            mode = openXrRadio.Checked ? VrMode.OpenXR : VrMode.SteamVR;
+            Settings.SaveMode(mode);
+            RefreshHeadset();
         }
 
         // ---------- Bouton ----------
@@ -181,7 +227,7 @@ namespace ACRallyVR
                 "Tout est prêt !\n\n" +
                 "Jeu : " + game.Executable + "\n" +
                 "Casque : " + headset.Title + "\n" +
-                "Mode VR choisi : " + headset.Runtime + "\n\n" +
+                "Mode VR : " + (headset.Mode == VrMode.OpenXR ? "OpenXR" : "SteamVR") + "\n\n" +
                 "(Version de test : le lancement en VR arrive à la prochaine étape.)",
                 "ACRally-VR", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }

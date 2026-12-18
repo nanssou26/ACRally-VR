@@ -79,6 +79,27 @@ namespace ACRallyVR.Tests
         }
 
         [Fact]
+        public void CasReelAssettoCorsaRally()
+        {
+            // Relevé sur un vrai PC le 2026-12-18.
+            var root = @"d:\programmes\steam\steamapps\common\Assetto Corsa Rally";
+            var exes = new[]
+            {
+                root + @"\Engine\Binaries\Win64\CrashReportClient.exe",
+                root + @"\Engine\Binaries\Win64\EpicWebHelper.exe",
+                root + @"\acr\Binaries\Win64\acr.exe",
+            };
+            Assert.Equal(root + @"\acr\Binaries\Win64\acr.exe", SteamLibrary.PickGameExecutable(exes));
+        }
+
+        [Fact]
+        public void PrefereBinariesWin64AuLanceurRacine()
+        {
+            var exes = new[] { @"D:\G\ACR\launcher.exe", @"D:\G\ACR\acr\Binaries\Win64\acr.exe" };
+            Assert.Equal(@"D:\G\ACR\acr\Binaries\Win64\acr.exe", SteamLibrary.PickGameExecutable(exes));
+        }
+
+        [Fact]
         public void AucunExecutable()
         {
             Assert.Null(SteamLibrary.PickGameExecutable(new string[0]));

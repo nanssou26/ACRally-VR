@@ -34,17 +34,19 @@ namespace ACRallyVR.Tests
         {
             var s = HeadsetLogic.Detect(new[] { "VirtualDesktop.Server" }, VdXr);
             Assert.Equal(Connection.VirtualDesktop, s.Connection);
-            Assert.Equal(VrRuntime.OpenXR, s.Runtime);
             Assert.True(s.Ready);
             Assert.Equal("", s.Advice);
         }
 
-        [Fact]
-        public void VirtualDesktopSansVDXRDonneUnConseil()
+        [Theory]
+        [InlineData(MetaXr)]
+        [InlineData(SteamXr)]
+        [InlineData(null)]
+        public void VirtualDesktopSansVDXRDemandeLeReglage(string xr)
         {
-            var s = HeadsetLogic.Detect(new[] { "VirtualDesktop.Server", "OVRServer_x64" }, MetaXr);
+            var s = HeadsetLogic.Detect(new[] { "VirtualDesktop.Server", "OVRServer_x64", "vrserver" }, xr);
             Assert.Equal(Connection.VirtualDesktop, s.Connection);
-            Assert.True(s.Ready);
+            Assert.False(s.Ready);
             Assert.Contains("VDXR", s.Advice);
         }
 
@@ -53,42 +55,75 @@ namespace ACRallyVR.Tests
         {
             var s = HeadsetLogic.Detect(new[] { "OVRServer_x64" }, MetaXr);
             Assert.Equal(Connection.MetaLink, s.Connection);
-            Assert.Equal(VrRuntime.OpenXR, s.Runtime);
             Assert.True(s.Ready);
         }
 
         [Fact]
-        public void QuestLinkAvecSteamVRPasseParOpenVR()
+        public void QuestLinkNePassePasParSteamVR()
         {
+            // Même si SteamVR est ouvert, Quest Link doit utiliser le runtime OpenXR de Meta.
             var s = HeadsetLogic.Detect(new[] { "ovrserver_x64", "vrserver" }, SteamXr);
-            Assert.Equal(Connection.MetaLink, s.Connection);
-            Assert.Equal(VrRuntime.OpenVR, s.Runtime);
-            Assert.True(s.Ready);
-        }
-
-        [Fact]
-        public void QuestLinkSansRuntimeExpliqueLeReglage()
-        {
-            var s = HeadsetLogic.Detect(new[] { "OVRServer_x64" }, SteamXr);
             Assert.Equal(Connection.MetaLink, s.Connection);
             Assert.False(s.Ready);
             Assert.Contains("runtime OpenXR actif", s.Advice);
         }
 
         [Fact]
-        public void SteamLinkViaSteamVR()
+        public void SteamLinkEnModeOpenXR()
         {
             var s = HeadsetLogic.Detect(new[] { "vrserver", "vrcompositor" }, SteamXr);
             Assert.Equal(Connection.SteamVR, s.Connection);
-            Assert.Equal(VrRuntime.OpenXR, s.Runtime);
             Assert.True(s.Ready);
         }
 
         [Fact]
-        public void SteamVRSansRuntimeOpenXRSteamPasseParOpenVR()
+        public void SteamLinkSansRuntimeOpenXRSteamDemandeLeReglage()
         {
-            var s = HeadsetLogic.Detect(new[] { "vrserver" }, null);
-            Assert.Equal(VrRuntime.OpenVR, s.Runtime);
+            var s = HeadsetLogic.Detect(new[] { "vrserver" }, MetaXr);
+            Assert.Equal(Connection.SteamVR, s.Connection);
+            Assert.False(s.Ready);
+            Assert.Contains("OpenXR", s.Advice);
+        }
+
+        // ---------- Mode SteamVR (au choix du joueur) ----------
+
+        [Fact]
+        public void ModeParDefautOpenXR()
+        {
+            Assert.Equal(VrMode.OpenXR, HeadsetLogic.Detect(new[] { "OVRServer_x64" }, MetaXr).Mode);
+        }
+
+        [Fact]
+        public void SteamVRAvecQuestLinkEtSteamVROuvert()
+        {
+            var s = HeadsetLogic.Detect(new[] { "OVRServer_x64", "vrserver" }, MetaXr, VrMode.SteamVR);
+            Assert.Equal(VrMode.SteamVR, s.Mode);
+            Assert.Equal(Connection.MetaLink, s.Connection);
+            Assert.True(s.Ready);
+        }
+
+        [Fact]
+        public void SteamVRFermeDemandeDeLeLancer()
+        {
+            var s = HeadsetLogic.Detect(new[] { "VirtualDesktop.Server" }, VdXr, VrMode.SteamVR);
+            Assert.Equal(Connection.VirtualDesktop, s.Connection);
+            Assert.False(s.Ready);
+            Assert.Contains("SteamVR", s.Advice);
+        }
+
+        [Fact]
+        public void SteamVRSansCasque()
+        {
+            var s = HeadsetLogic.Detect(new[] { "explorer" }, null, VrMode.SteamVR);
+            Assert.Equal(Connection.None, s.Connection);
+            Assert.False(s.Ready);
+        }
+
+        [Fact]
+        public void SteamLinkEnModeSteamVR()
+        {
+            var s = HeadsetLogic.Detect(new[] { "vrserver" }, null, VrMode.SteamVR);
+            Assert.Equal(Connection.SteamVR, s.Connection);
             Assert.True(s.Ready);
         }
     }
