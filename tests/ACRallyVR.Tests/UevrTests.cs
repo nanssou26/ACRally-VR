@@ -86,22 +86,35 @@ namespace ACRallyVR.Tests
         [Fact]
         public void ConfigRemplaceLesValeursExistantes()
         {
-            var cfg = "FrameworkConfig_MenuOpen=true\r\nOpenXR_ResolutionScale=1.300000\r\nVR_RenderingMethod=0\r\n";
-            var result = Uevr.ApplyConfig(cfg, Uevr.DefaultConfig);
-            Assert.Equal("FrameworkConfig_MenuOpen=false\nOpenXR_ResolutionScale=1.300000\nVR_RenderingMethod=0\n", result);
+            // Extrait du vrai config.txt d'UEVR nightly 01143.
+            var cfg = "FrameworkConfig_MenuOpen=true\r\nFrameworkConfig_RememberMenuState=false\r\n" +
+                      "OpenXR_ResolutionScale=1.300000\r\nVR_RecenterViewKey=-1\r\nVR_RenderingMethod=0\r\n";
+            var result = Uevr.ApplyConfig(cfg, Uevr.AlwaysConfig(0x78));
+            Assert.Equal("FrameworkConfig_MenuOpen=false\nFrameworkConfig_RememberMenuState=true\n" +
+                         "OpenXR_ResolutionScale=1.300000\nVR_RecenterViewKey=120\nVR_RenderingMethod=0\n", result);
         }
 
         [Fact]
         public void ConfigCreeSiVide()
         {
-            Assert.Equal("FrameworkConfig_MenuOpen=false\n", Uevr.ApplyConfig("", Uevr.DefaultConfig));
+            Assert.Equal("FrameworkConfig_MenuOpen=false\nFrameworkConfig_RememberMenuState=true\nVR_RecenterViewKey=-1\n",
+                Uevr.ApplyConfig("", Uevr.AlwaysConfig(-1)));
         }
 
         [Fact]
         public void ConfigNeConfondPasLesClesProches()
         {
-            var result = Uevr.ApplyConfig("FrameworkConfig_MenuOpenX=true\n", Uevr.DefaultConfig);
+            var result = Uevr.ApplyConfig("FrameworkConfig_MenuOpenX=true\n",
+                new[] { new System.Collections.Generic.KeyValuePair<string, string>("FrameworkConfig_MenuOpen", "false") });
             Assert.Equal("FrameworkConfig_MenuOpenX=true\nFrameworkConfig_MenuOpen=false\n", result);
+        }
+
+        [Fact]
+        public void ToucheRecentrerParDefautF9()
+        {
+            Assert.Equal(0x78, Uevr.DefaultRecenterKey);
+            Assert.Contains(Uevr.RecenterKeys, k => k.Key == "F9" && k.Value == 0x78);
+            Assert.Equal(-1, Uevr.RecenterKeys[0].Value);   // « Aucune » en premier
         }
 
         [Fact]

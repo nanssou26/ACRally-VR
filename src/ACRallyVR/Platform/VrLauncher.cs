@@ -15,7 +15,7 @@ namespace ACRallyVR.Platform
         /// <summary>Attente après l'ouverture de la fenêtre, avant d'activer la VR.</summary>
         const int InjectDelaySeconds = 15;
 
-        public static async Task Run(GameInstall game, VrMode mode, Action<string> progress)
+        public static async Task Run(GameInstall game, VrMode mode, int recenterKey, Action<string> progress)
         {
             AppFolders.WriteLog("=== Jouer en VR (" + mode + ") : " + game.Executable);
 
@@ -27,7 +27,7 @@ namespace ACRallyVR.Platform
             // 2) Réglages du jeu pour UEVR (on ne remplace jamais ceux du joueur)
             var profile = AppFolders.UevrProfile(Uevr.ProfileFolderName(game.Executable));
             Directory.CreateDirectory(profile);
-            ApplyProfileSettings(profile);
+            ApplyProfileSettings(profile, recenterKey);
 
             // 3) Lancer le jeu (ou reprendre celui déjà ouvert)
             var processName = Path.GetFileNameWithoutExtension(game.Executable);
@@ -106,7 +106,7 @@ namespace ACRallyVR.Platform
         /// Commandes de démarrage (génération d'images coupée, luminosité) et réglages UEVR
         /// de départ. On ne remplace jamais ce que le joueur a modifié lui-même.
         /// </summary>
-        static void ApplyProfileSettings(string profile)
+        static void ApplyProfileSettings(string profile, int recenterKey)
         {
             var script = Path.Combine(profile, "user_script.txt");
             var current = File.Exists(script) ? File.ReadAllText(script) : null;
@@ -120,12 +120,16 @@ namespace ACRallyVR.Platform
                 AppFolders.WriteLog("user_script.txt modifié par le joueur : conservé tel quel");
             }
 
+            // Réglages remis à chaque lancement (menu fermé, touche pour recentrer).
+            var config = Path.Combine(profile, "config.txt");
+            var text = File.Exists(config) ? File.ReadAllText(config) : "";
+            text = Uevr.ApplyConfig(text, Uevr.AlwaysConfig(recenterKey));
+            File.WriteAllText(config, text);
+
             // Réglages de départ : une seule fois par jeu (marqueur dans le dossier du profil).
             // (version 2 : la version 1 baissait la résolution à 80 %, on l'annule.)
             var marker = Path.Combine(profile, "acrally-vr-defaults-2.txt");
             if (File.Exists(marker)) return;
-            var config = Path.Combine(profile, "config.txt");
-            var text = File.Exists(config) ? File.ReadAllText(config) : "";
             text = Uevr.UndoOldResolutionScale(text);
             File.WriteAllText(config, Uevr.ApplyConfig(text, Uevr.DefaultConfig));
             File.WriteAllText(marker, "Réglages ACRally-VR appliqués le " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "\r\n");

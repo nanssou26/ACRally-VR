@@ -120,9 +120,40 @@ namespace ACRallyVR.Core
         {
             // Pas de réglage de résolution : l'application du casque (Meta, VD, SteamVR) la choisit
             // déjà selon la carte graphique. Une baisse ici s'y ajoute et rend l'image floue.
-            // Le menu UEVR ne s'ouvre plus tout seul devant les yeux (touche Inser pour l'ouvrir).
-            new KeyValuePair<string, string>("FrameworkConfig_MenuOpen", "false"),
         };
+
+        /// <summary>
+        /// Réglages UEVR remis à chaque lancement : menu fermé au démarrage (sinon il faut
+        /// appuyer sur Inser à chaque fois) et touche pour recentrer la vue.
+        /// </summary>
+        public static KeyValuePair<string, string>[] AlwaysConfig(int recenterKey) => new[]
+        {
+            new KeyValuePair<string, string>("FrameworkConfig_MenuOpen", "false"),
+            // Sans ceci, UEVR rouvre le menu à chaque démarrage malgré MenuOpen=false.
+            new KeyValuePair<string, string>("FrameworkConfig_RememberMenuState", "true"),
+            new KeyValuePair<string, string>("VR_RecenterViewKey", recenterKey.ToString()),
+        };
+
+        /// <summary>Touches proposées pour recentrer la vue (code de touche Windows).</summary>
+        public static readonly KeyValuePair<string, int>[] RecenterKeys =
+        {
+            new KeyValuePair<string, int>("Aucune", -1),
+            new KeyValuePair<string, int>("F5", 0x74),
+            new KeyValuePair<string, int>("F6", 0x75),
+            new KeyValuePair<string, int>("F7", 0x76),
+            new KeyValuePair<string, int>("F8", 0x77),
+            new KeyValuePair<string, int>("F9", 0x78),
+            new KeyValuePair<string, int>("F10", 0x79),
+            new KeyValuePair<string, int>("F11", 0x7A),
+            new KeyValuePair<string, int>("Pavé num. 0", 0x60),
+            new KeyValuePair<string, int>("Pavé num. 5", 0x65),
+            new KeyValuePair<string, int>("Début (Home)", 0x24),
+            new KeyValuePair<string, int>("Fin (End)", 0x23),
+            new KeyValuePair<string, int>("Pause", 0x13),
+        };
+
+        /// <summary>Touche par défaut : F9 (libre dans le jeu, contrairement à F12 = capture Steam).</summary>
+        public const int DefaultRecenterKey = 0x78;
 
         /// <summary>
         /// Les V0.2.2 et V0.2.3 mettaient la résolution UEVR à 80 % (image floue) :

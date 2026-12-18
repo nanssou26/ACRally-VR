@@ -24,6 +24,7 @@ namespace ACRallyVR
         readonly Label statusLabel = new Label();
         readonly RadioButton openXrRadio = new RadioButton();
         readonly RadioButton steamVrRadio = new RadioButton();
+        readonly ComboBox recenterBox = new ComboBox();
         readonly Timer headsetTimer = new Timer { Interval = 3000 };
 
         GameInstall game;
@@ -44,7 +45,7 @@ namespace ACRallyVR
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
-            ClientSize = new Size(600, 560);
+            ClientSize = new Size(600, 600);
             BackColor = Color.White;
 
             var title = new Label
@@ -58,7 +59,7 @@ namespace ACRallyVR
             var layout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill, Padding = new Padding(20, 6, 20, 10),
-                ColumnCount = 1, RowCount = 9
+                ColumnCount = 1, RowCount = 10
             };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
@@ -101,6 +102,27 @@ namespace ACRallyVR
             modePanel.Controls.Add(openXrRadio);
             modePanel.Controls.Add(steamVrRadio);
 
+            // Touche pour recentrer la vue VR (plus pratique que le menu UEVR).
+            var recenterPanel = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top, Height = 34, WrapContents = false,
+                Margin = new Padding(18, 0, 0, 0)
+            };
+            var recenterLabel = new Label { Text = "Touche pour recentrer la vue :", AutoSize = true, Margin = new Padding(0, 6, 8, 0) };
+            recenterBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            recenterBox.Width = 140;
+            var savedKey = Settings.LoadRecenterKey();
+            foreach (var k in Uevr.RecenterKeys)
+            {
+                recenterBox.Items.Add(k.Key);
+                if (k.Value == savedKey) recenterBox.SelectedIndex = recenterBox.Items.Count - 1;
+            }
+            if (recenterBox.SelectedIndex < 0) recenterBox.SelectedIndex = 0;
+            recenterBox.SelectedIndexChanged += (s, e) =>
+                Settings.SaveRecenterKey(Uevr.RecenterKeys[recenterBox.SelectedIndex].Value);
+            recenterPanel.Controls.Add(recenterLabel);
+            recenterPanel.Controls.Add(recenterBox);
+
             var warning = new Label
             {
                 Text = "La VR fonctionne en solo uniquement. Ne l'utilisez pas en multijoueur.",
@@ -113,6 +135,7 @@ namespace ACRallyVR
             layout.Controls.Add(headsetTitle);
             layout.Controls.Add(headsetDetail);
             layout.Controls.Add(modePanel);
+            layout.Controls.Add(recenterPanel);
             statusLabel.AutoSize = false; statusLabel.Dock = DockStyle.Top; statusLabel.Height = 26;
             statusLabel.TextAlign = ContentAlignment.MiddleCenter;
             statusLabel.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
@@ -235,14 +258,16 @@ namespace ACRallyVR
             if (!CanPlay) return;
             running = true;
             UpdatePlayButton();
-            openXrRadio.Enabled = steamVrRadio.Enabled = recheckButton.Enabled = false;
+            openXrRadio.Enabled = steamVrRadio.Enabled = recheckButton.Enabled = recenterBox.Enabled = false;
             try
             {
-                await VrLauncher.Run(game, headset.Mode, text => statusLabel.Text = text);
+                await VrLauncher.Run(game, headset.Mode, Uevr.RecenterKeys[recenterBox.SelectedIndex].Value,
+                    text => statusLabel.Text = text);
                 statusLabel.ForeColor = Green;
                 MessageBox.Show(this,
                     "La VR est activée ! Mettez votre casque.\n\n" +
                     "• Menu VR (réglages) : touche Inser du clavier, ou L3 + R3 à la manette.\n" +
+                    (recenterBox.SelectedIndex > 0 ? "• Recentrer la vue : touche " + recenterBox.SelectedItem + ".\n" : "") +
                     "• Si l'image est mal placée dans la voiture : réglez la caméra dans le menu pause du jeu.\n" +
                     "• Luminosité, HDR et génération d'images sont réglés pour la VR. " +
                     "Vos réglages habituels reviennent quand vous quittez le jeu (gardez ACRally-VR ouvert).\n" +
@@ -268,7 +293,7 @@ namespace ACRallyVR
             finally
             {
                 running = false;
-                openXrRadio.Enabled = steamVrRadio.Enabled = recheckButton.Enabled = true;
+                openXrRadio.Enabled = steamVrRadio.Enabled = recheckButton.Enabled = recenterBox.Enabled = true;
                 UpdatePlayButton();
             }
         }
