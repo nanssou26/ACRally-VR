@@ -7,9 +7,9 @@ using ACRallyVR.Core;
 namespace ACRallyVR.Platform
 {
     /// <summary>
-    /// Avant la VR : luminosité baissée, génération d'images et HDR coupés.
+    /// Avant la VR : luminosité baissée, génération d'images, HDR et limite d'images/s coupés.
     /// Après la VR (jeu fermé) : on remet les valeurs d'origine du joueur.
-    /// Seules ces 3 valeurs sont touchées : progression, temps, voitures… restent intacts.
+    /// Seules ces 4 valeurs sont touchées : progression, temps, voitures… restent intacts.
     /// </summary>
     public static class GameSettingsSwitcher
     {
@@ -67,7 +67,7 @@ namespace ACRallyVR.Platform
             }
             else AppFolders.WriteLog("Sauvegarde du jeu absente : " + save);
 
-            // 2) GameUserSettings.ini : HDR
+            // 2) GameUserSettings.ini : HDR + limite d'images/s (la VR vise 72 à 120 images/s)
             var ini = IniFile(projectName);
             if (File.Exists(ini))
             {
@@ -75,7 +75,11 @@ namespace ACRallyVR.Platform
                 if (firstTime) Backup(ini);
                 if (!originals.ContainsKey("hdr"))
                     originals["hdr"] = GameSettings.GetIni(text, GameSettings.IniSection, GameSettings.HdrKey) ?? "";
-                File.WriteAllText(ini, GameSettings.SetIni(text, GameSettings.IniSection, GameSettings.HdrKey, "False"));
+                if (!originals.ContainsKey("limite_ips"))
+                    originals["limite_ips"] = GameSettings.GetIni(text, GameSettings.IniSection, GameSettings.FrameRateLimitKey) ?? "";
+                text = GameSettings.SetIni(text, GameSettings.IniSection, GameSettings.HdrKey, "False");
+                text = GameSettings.SetIni(text, GameSettings.IniSection, GameSettings.FrameRateLimitKey, GameSettings.NoFrameRateLimit);
+                File.WriteAllText(ini, text);
             }
 
             Directory.CreateDirectory(AppFolders.Root);
@@ -114,8 +118,15 @@ namespace ACRallyVR.Platform
                 }
 
                 var ini = IniFile(projectName);
-                if (File.Exists(ini) && originals.TryGetValue("hdr", out var hdr) && hdr != "")
-                    File.WriteAllText(ini, GameSettings.SetIni(File.ReadAllText(ini), GameSettings.IniSection, GameSettings.HdrKey, hdr));
+                if (File.Exists(ini))
+                {
+                    var text = File.ReadAllText(ini);
+                    if (originals.TryGetValue("hdr", out var hdr) && hdr != "")
+                        text = GameSettings.SetIni(text, GameSettings.IniSection, GameSettings.HdrKey, hdr);
+                    if (originals.TryGetValue("limite_ips", out var fps) && fps != "")
+                        text = GameSettings.SetIni(text, GameSettings.IniSection, GameSettings.FrameRateLimitKey, fps);
+                    File.WriteAllText(ini, text);
+                }
 
                 File.Delete(RestoreFile);
                 AppFolders.WriteLog("Réglages d'origine du jeu restaurés");

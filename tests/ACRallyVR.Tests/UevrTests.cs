@@ -60,6 +60,15 @@ namespace ACRallyVR.Tests
                 "r.EyeAdaptationQuality 0\r\nr.Streamline.DLSSG.Enable 0\r\nr.FidelityFX.FI.Enabled 0\r\nr.HDR.EnableHDROutput 0\r\nr.Tonemapper.Sharpen 0.5\r\n"));
 
         [Fact]
+        public void ScriptSupprimeLaLimiteDImages() =>
+            Assert.Contains("t.MaxFPS 0", Uevr.DefaultUserScript);
+
+        [Fact]
+        public void ScriptMisAJourDepuisLaV032() =>
+            Assert.True(Uevr.ShouldWriteUserScript(
+                "r.Streamline.DLSSG.Enable 0\r\nr.FidelityFX.FI.Enabled 0\r\nr.HDR.EnableHDROutput 0\r\nr.Tonemapper.Sharpen 0.5\r\n"));
+
+        [Fact]
         public void ScriptCoupeLeHDR() =>
             Assert.Contains("r.HDR.EnableHDROutput 0", Uevr.DefaultUserScript);
 

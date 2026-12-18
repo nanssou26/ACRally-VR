@@ -82,7 +82,8 @@ namespace ACRallyVR.Core
             "r.Streamline.DLSSG.Enable 0\r\n" +     // génération d'images DLSS : gèle le PC en VR
             "r.FidelityFX.FI.Enabled 0\r\n" +       // génération d'images FSR 3 : idem
             "r.HDR.EnableHDROutput 0\r\n" +         // HDR : image blanchâtre et sans couleurs dans le casque
-            "r.Tonemapper.Sharpen 0.5\r\n";         // léger renforcement de netteté (le DLSS adoucit l'image en VR)
+            "r.Tonemapper.Sharpen 0.5\r\n" +        // léger renforcement de netteté (le DLSS adoucit l'image en VR)
+            "t.MaxFPS 0\r\n";                       // pas de limite d'images/s (le jeu bloque souvent à 60)
 
         /// <summary>Anciennes versions de notre user_script.txt (on peut les remplacer sans risque).</summary>
         static readonly string[] PreviousUserScripts =
@@ -92,6 +93,8 @@ namespace ACRallyVR.Core
             "r.EyeAdaptationQuality 0\r\nr.Streamline.DLSSG.Enable 0\r\nr.FidelityFX.FI.Enabled 0\r\n",
             // V0.2.3
             "r.EyeAdaptationQuality 0\r\nr.Streamline.DLSSG.Enable 0\r\nr.FidelityFX.FI.Enabled 0\r\nr.HDR.EnableHDROutput 0\r\n",
+            // V0.3.1 et V0.3.2
+            "r.Streamline.DLSSG.Enable 0\r\nr.FidelityFX.FI.Enabled 0\r\nr.HDR.EnableHDROutput 0\r\nr.Tonemapper.Sharpen 0.5\r\n",
             // V0.2.4 à V0.3.0
             "r.EyeAdaptationQuality 0\r\nr.Streamline.DLSSG.Enable 0\r\nr.FidelityFX.FI.Enabled 0\r\nr.HDR.EnableHDROutput 0\r\nr.Tonemapper.Sharpen 0.5\r\n",
         };

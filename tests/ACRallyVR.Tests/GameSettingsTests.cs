@@ -92,6 +92,16 @@ namespace ACRallyVR.Tests
         }
 
         [Fact]
+        public void SupprimeLaLimiteDImagesParSeconde()
+        {
+            // Valeurs relevées dans le vrai GameUserSettings.ini.
+            var ini = "[/Script/dmengine.DMGameUserSettings]\r\nbUseVSync=False\r\nFrameRateLimit=60.000000\r\nbUseHDRDisplayOutput=False\r\n";
+            Assert.Equal("60.000000", GameSettings.GetIni(ini, GameSettings.IniSection, GameSettings.FrameRateLimitKey));
+            var r = GameSettings.SetIni(ini, GameSettings.IniSection, GameSettings.FrameRateLimitKey, GameSettings.NoFrameRateLimit);
+            Assert.Equal(ini.Replace("FrameRateLimit=60.000000", "FrameRateLimit=0.000000"), r);
+        }
+
+        [Fact]
         public void AjouteLaCleSiAbsente()
         {
             var ini = "[/Script/dmengine.DMGameUserSettings]\r\nbUseVSync=False\r\n\r\n[Autre]\r\nX=1\r\n";

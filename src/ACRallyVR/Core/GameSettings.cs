@@ -15,12 +15,15 @@ namespace ACRallyVR.Core
     ///  • Génération d'images : 1 octet (0 = non, 1 = oui), 35 octets avant le texte du
     ///    préréglage graphique (« Custom », « High »…), lui-même 16 octets avant la liste
     ///    « EAlwaysOnScalabilityQuality ».
-    /// GameUserSettings.ini : bUseHDRDisplayOutput=True/False.
+    /// GameUserSettings.ini : bUseHDRDisplayOutput=True/False, FrameRateLimit=60.000000 (0 = aucune).
     /// </summary>
     public static class GameSettings
     {
         public const string IniSection = "/Script/dmengine.DMGameUserSettings";
         public const string HdrKey = "bUseHDRDisplayOutput";
+        /// <summary>Limite d'images/s du jeu (60 par défaut chez l'utilisateur ; 0 = pas de limite).</summary>
+        public const string FrameRateLimitKey = "FrameRateLimit";
+        public const string NoFrameRateLimit = "0.000000";
 
         static readonly byte[] LcdGaugeName = Encoding.ASCII.GetBytes("LCDGaugeQuality\0");
         static readonly byte[] ScalabilityList = Encoding.ASCII.GetBytes("\x1c\0\0\0EAlwaysOnScalabilityQuality\0");
