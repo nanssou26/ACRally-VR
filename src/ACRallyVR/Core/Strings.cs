@@ -65,15 +65,75 @@ namespace ACRallyVR.Core
             ["key.home"] = new[] { "Début (Home)", "Home", "Inicio (Home)", "Home", "Pos1 (Home)" },
             ["key.end"] = new[] { "Fin (End)", "End", "Fin (End)", "Fine (End)", "Ende (End)" },
             ["key.pause"] = new[] { "Pause", "Pause", "Pausa", "Pausa", "Pause" },
+            ["preset"] = new[] {
+                "Qualité graphique VR", "VR graphics quality", "Calidad gráfica VR", "Qualità grafica VR", "VR-Grafikqualität" },
+            ["preset.mine"] = new[] {
+                "Mes réglages du jeu", "My game settings", "Mis ajustes del juego", "Le mie impostazioni", "Meine Spieleinstellungen" },
+            ["preset.low"] = new[] { "Petite config", "Low-end PC", "PC modesto", "PC base", "Schwacher PC" },
+            ["preset.medium"] = new[] { "Config moyenne", "Mid-range PC", "PC medio", "PC medio", "Mittlerer PC" },
+            ["preset.high"] = new[] { "Grosse config", "High-end PC", "PC potente", "PC potente", "Starker PC" },
+            ["preset.note"] = new[] {
+                "Uniquement en VR : en rejouant sur écran, vous retrouvez vos réglages habituels.",
+                "VR only: when you play on your monitor again, your usual settings are back.",
+                "Solo en VR: al volver a jugar en pantalla, recuperas tus ajustes habituales.",
+                "Solo in VR: quando torni a giocare sullo schermo, ritrovi le tue impostazioni abituali.",
+                "Nur in VR: Spielst du wieder am Bildschirm, gelten deine üblichen Einstellungen." },
             ["language"] = new[] { "Langue", "Language", "Idioma", "Lingua", "Sprache" },
             ["play"] = new[] { "JOUER EN VR", "PLAY IN VR", "JUGAR EN VR", "GIOCA IN VR", "IN VR SPIELEN" },
             ["recheck"] = new[] { "Revérifier", "Check again", "Volver a comprobar", "Ricontrolla", "Erneut prüfen" },
             ["footer"] = new[] {
-                "VR en solo uniquement, pas en multijoueur.   ·   Outil non officiel   ·   v{0}",
-                "Single-player VR only, not in multiplayer.   ·   Unofficial tool   ·   v{0}",
-                "VR solo en un jugador, no en multijugador.   ·   Herramienta no oficial   ·   v{0}",
-                "VR solo in single player, non in multiplayer.   ·   Strumento non ufficiale   ·   v{0}",
-                "VR nur im Einzelspieler, nicht im Mehrspieler.   ·   Inoffizielles Tool   ·   v{0}" },
+                "VR en solo uniquement   ·   Outil non officiel   ·   Réalisé par {0}   ·   v{1}   ·",
+                "Single-player VR only   ·   Unofficial tool   ·   Made by {0}   ·   v{1}   ·",
+                "VR solo en un jugador   ·   Herramienta no oficial   ·   Creado por {0}   ·   v{1}   ·",
+                "VR solo in single player   ·   Strumento non ufficiale   ·   Realizzato da {0}   ·   v{1}   ·",
+                "VR nur im Einzelspieler   ·   Inoffizielles Tool   ·   Erstellt von {0}   ·   v{1}   ·" },
+            ["legal.link"] = new[] { "Mentions légales", "Legal notice", "Aviso legal", "Note legali", "Rechtliche Hinweise" },
+            ["legal.text"] = new[] {
+                "ACR VR v{1} — © 2026 {0}. Tous droits réservés.\n\n" +
+                "Outil gratuit et non officiel, sans lien avec Kunos Simulazioni, Supernova Games Studios, 505 Games ou Digital Bros. " +
+                "« Assetto Corsa Rally », son logo et ses images appartiennent à leurs propriétaires respectifs. " +
+                "Le logo du jeu affiché ici est lu dans votre bibliothèque Steam : il n'est pas inclus dans ACR VR.\n\n" +
+                "La VR est assurée par UEVR (© praydog), téléchargé depuis sa page officielle et non inclus dans ACR VR. " +
+                "L'activation automatique s'inspire de Chihuahua (keton, licence MIT).\n\n" +
+                "Photo de fond : capture d'écran du jeu réalisée par {0}.\n\n" +
+                "Utilisation à vos propres risques, en solo uniquement. ACR VR modifie temporairement des réglages du jeu " +
+                "et les restaure ensuite ; il est fourni « tel quel », sans aucune garantie.",
+                "ACR VR v{1} — © 2026 {0}. All rights reserved.\n\n" +
+                "Free, unofficial tool, not affiliated with Kunos Simulazioni, Supernova Games Studios, 505 Games or Digital Bros. " +
+                "“Assetto Corsa Rally”, its logo and images belong to their respective owners. " +
+                "The game logo shown here is read from your Steam library: it is not included in ACR VR.\n\n" +
+                "VR is provided by UEVR (© praydog), downloaded from its official page and not included in ACR VR. " +
+                "Automatic activation is inspired by Chihuahua (keton, MIT licence).\n\n" +
+                "Background photo: in-game screenshot taken by {0}.\n\n" +
+                "Use at your own risk, single-player only. ACR VR temporarily changes some game settings " +
+                "and restores them afterwards; it is provided “as is”, without any warranty.",
+                "ACR VR v{1} — © 2026 {0}. Todos los derechos reservados.\n\n" +
+                "Herramienta gratuita y no oficial, sin relación con Kunos Simulazioni, Supernova Games Studios, 505 Games ni Digital Bros. " +
+                "«Assetto Corsa Rally», su logotipo y sus imágenes pertenecen a sus respectivos propietarios. " +
+                "El logotipo del juego que se muestra aquí se lee de tu biblioteca de Steam: no está incluido en ACR VR.\n\n" +
+                "La VR la proporciona UEVR (© praydog), descargado desde su página oficial y no incluido en ACR VR. " +
+                "La activación automática se inspira en Chihuahua (keton, licencia MIT).\n\n" +
+                "Foto de fondo: captura de pantalla del juego realizada por {0}.\n\n" +
+                "Uso bajo tu propia responsabilidad, solo en un jugador. ACR VR cambia temporalmente algunos ajustes del juego " +
+                "y luego los restaura; se ofrece «tal cual», sin ninguna garantía.",
+                "ACR VR v{1} — © 2026 {0}. Tutti i diritti riservati.\n\n" +
+                "Strumento gratuito e non ufficiale, non affiliato a Kunos Simulazioni, Supernova Games Studios, 505 Games o Digital Bros. " +
+                "«Assetto Corsa Rally», il suo logo e le sue immagini appartengono ai rispettivi proprietari. " +
+                "Il logo del gioco mostrato qui viene letto dalla tua libreria Steam: non è incluso in ACR VR.\n\n" +
+                "La VR è fornita da UEVR (© praydog), scaricato dalla sua pagina ufficiale e non incluso in ACR VR. " +
+                "L'attivazione automatica si ispira a Chihuahua (keton, licenza MIT).\n\n" +
+                "Foto di sfondo: screenshot del gioco realizzato da {0}.\n\n" +
+                "Uso a tuo rischio, solo in giocatore singolo. ACR VR modifica temporaneamente alcune impostazioni del gioco " +
+                "e poi le ripristina; è fornito «così com'è», senza alcuna garanzia.",
+                "ACR VR v{1} — © 2026 {0}. Alle Rechte vorbehalten.\n\n" +
+                "Kostenloses, inoffizielles Tool, nicht verbunden mit Kunos Simulazioni, Supernova Games Studios, 505 Games oder Digital Bros. " +
+                "„Assetto Corsa Rally“, sein Logo und seine Bilder gehören ihren jeweiligen Eigentümern. " +
+                "Das hier angezeigte Spiellogo wird aus deiner Steam-Bibliothek gelesen: Es ist nicht in ACR VR enthalten.\n\n" +
+                "VR wird von UEVR (© praydog) bereitgestellt, von seiner offiziellen Seite heruntergeladen und nicht in ACR VR enthalten. " +
+                "Die automatische Aktivierung ist von Chihuahua inspiriert (keton, MIT-Lizenz).\n\n" +
+                "Hintergrundfoto: Screenshot aus dem Spiel, aufgenommen von {0}.\n\n" +
+                "Nutzung auf eigene Gefahr, nur im Einzelspieler. ACR VR ändert vorübergehend einige Spieleinstellungen " +
+                "und stellt sie danach wieder her; es wird „wie besehen“ und ohne jede Gewährleistung bereitgestellt." },
 
             // ---------- Jeu ----------
             ["game.searching"] = new[] {

@@ -186,5 +186,47 @@ namespace ACRallyVR.Tests
                 Uevr.ParseSha256("4CD6932D1D01168178AEF70499D40B101EA6F19868CF76099D8E0087EF8DC6D8\r\n"));
             Assert.Null(Uevr.ParseSha256("rien"));
         }
+
+        // ---------- Pré-réglages graphiques ----------
+
+        [Fact]
+        public void MesReglagesNeTouchePasALaQualite()
+        {
+            Assert.Equal(Uevr.DefaultUserScript, Uevr.UserScript(GraphicsPreset.Mine));
+            Assert.DoesNotContain("sg.", Uevr.UserScript(GraphicsPreset.Mine));
+        }
+
+        [Theory]
+        [InlineData(GraphicsPreset.Low, "sg.ShadowQuality 1")]
+        [InlineData(GraphicsPreset.Medium, "sg.ShadowQuality 2")]
+        [InlineData(GraphicsPreset.High, "sg.ShadowQuality 3")]
+        public void PreReglageAjouteLesNiveaux(GraphicsPreset p, string line)
+        {
+            var script = Uevr.UserScript(p);
+            Assert.StartsWith(Uevr.DefaultUserScript, script);
+            Assert.Contains(line + "\r\n", script);
+        }
+
+        [Fact]
+        public void NiveauxCroissants()
+        {
+            var low = Uevr.PresetLevels(GraphicsPreset.Low);
+            var mid = Uevr.PresetLevels(GraphicsPreset.Medium);
+            var high = Uevr.PresetLevels(GraphicsPreset.High);
+            for (var i = 0; i < low.Length; i++)
+            {
+                Assert.True(low[i].Value <= mid[i].Value && mid[i].Value <= high[i].Value, low[i].Key);
+                Assert.InRange(low[i].Value, 0, 3);
+                Assert.InRange(high[i].Value, 0, 3);
+            }
+        }
+
+        [Fact]
+        public void ChangerDePreReglageReecritLeScript()
+        {
+            Assert.True(Uevr.ShouldWriteUserScript(Uevr.UserScript(GraphicsPreset.High), GraphicsPreset.Low));
+            Assert.False(Uevr.ShouldWriteUserScript(Uevr.UserScript(GraphicsPreset.Low), GraphicsPreset.Low));
+            Assert.False(Uevr.ShouldWriteUserScript(Uevr.UserScript(GraphicsPreset.Low) + "stat fps\r\n", GraphicsPreset.Low));
+        }
     }
 }

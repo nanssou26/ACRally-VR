@@ -41,6 +41,12 @@ namespace ACRallyVR.Platform
 
         public static void SaveRecenterKey(int vk) => Save("recentrer", vk.ToString());
 
+        public static GraphicsPreset LoadPreset() =>
+            Load().TryGetValue("qualite", out var q) && int.TryParse(q, out var v) && v >= 0 && v <= 3
+                ? (GraphicsPreset)v : GraphicsPreset.Mine;
+
+        public static void SavePreset(GraphicsPreset p) => Save("qualite", ((int)p).ToString());
+
         /// <summary>Langue choisie, ou celle de Windows au premier lancement (anglais si non traduite).</summary>
         public static int LoadLanguage()
         {

@@ -89,7 +89,18 @@ Nothing to install: works on Windows 10 and 11 out of the box.
 
 ---
 
+## Licence / License
+
+© 2026 nanssou26 — tous droits réservés / all rights reserved. Voir / see [LICENSE](LICENSE).
+
+🇫🇷 Utilisation gratuite à titre personnel. Copie, modification ou redistribution interdites sans accord écrit.
+🇬🇧 Free for personal use. Copying, modifying or redistributing requires written permission.
+
 ## Crédits / Credits
 
-- [UEVR](https://github.com/praydog/UEVR) by praydog
+- Réalisation / Made by: **nanssou26**
+- Photo de fond / Background photo: capture d'écran du jeu par / in-game screenshot by nanssou26
+- [UEVR](https://github.com/praydog/UEVR) by praydog (téléchargé, non inclus / downloaded, not included)
 - [Chihuahua](https://github.com/keton/chihuahua) by keton (MIT): inspiration for automatic injection
+- « Assetto Corsa Rally », son logo et ses images appartiennent à leurs propriétaires. Outil non officiel. /
+  "Assetto Corsa Rally", its logo and images belong to their owners. Unofficial tool.

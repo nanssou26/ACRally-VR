@@ -129,5 +129,19 @@ namespace ACRallyVR.Tests
             Assert.Equal(-0.14f, f);
             Assert.Equal("-0.68", GameSettings.FormatFloat(-0.68f));
         }
+
+        [Fact]
+        public void LitLesNiveauxDeQualite()
+        {
+            var ini = "[/Script/Engine.GameUserSettings]\r\nbUseDesiredScreenHeight=False\r\n\r\n[ScalabilityGroups]\r\n" +
+                      "sg.ResolutionQuality=0\r\nsg.ShadowQuality=3\r\n\r\n[Autre]\r\nX=1\r\n";
+            var sg = GameSettings.GetSection(ini, GameSettings.ScalabilitySection);
+            Assert.Equal(2, sg.Count);
+            Assert.Equal("sg.ShadowQuality", sg[1].Key);
+            Assert.Equal("3", sg[1].Value);
+            var back = GameSettings.SetIni(ini.Replace("sg.ShadowQuality=3", "sg.ShadowQuality=1"),
+                GameSettings.ScalabilitySection, "sg.ShadowQuality", "3");
+            Assert.Equal(ini, back);
+        }
     }
 }

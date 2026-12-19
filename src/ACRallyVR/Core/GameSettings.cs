@@ -93,6 +93,25 @@ namespace ACRallyVR.Core
             return null;
         }
 
+        /// <summary>Section des niveaux de qualité (sg.ShadowQuality=3…) dans GameUserSettings.ini.</summary>
+        public const string ScalabilitySection = "ScalabilityGroups";
+
+        /// <summary>Toutes les clés « clé=valeur » d'une section, dans l'ordre.</summary>
+        public static List<KeyValuePair<string, string>> GetSection(string ini, string section)
+        {
+            var result = new List<KeyValuePair<string, string>>();
+            string current = null;
+            foreach (var raw in (ini ?? "").Replace("\r\n", "\n").Split('\n'))
+            {
+                var line = raw.Trim();
+                if (line.StartsWith("[") && line.EndsWith("]")) { current = line.Substring(1, line.Length - 2); continue; }
+                var eq = line.IndexOf('=');
+                if (current == section && eq > 0)
+                    result.Add(new KeyValuePair<string, string>(line.Substring(0, eq), line.Substring(eq + 1)));
+            }
+            return result;
+        }
+
         /// <summary>Remplace (ou ajoute) une clé dans une section d'un .ini Unreal.</summary>
         public static string SetIni(string ini, string section, string key, string value)
         {

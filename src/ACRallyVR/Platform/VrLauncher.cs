@@ -15,7 +15,7 @@ namespace ACRallyVR.Platform
         /// <summary>Attente après l'ouverture de la fenêtre, avant d'activer la VR.</summary>
         const int InjectDelaySeconds = 15;
 
-        public static async Task Run(GameInstall game, VrMode mode, int recenterKey, Action<string> progress)
+        public static async Task Run(GameInstall game, VrMode mode, int recenterKey, GraphicsPreset preset, Action<string> progress)
         {
             AppFolders.WriteLog("=== Jouer en VR (" + mode + ") : " + game.Executable);
 
@@ -27,7 +27,7 @@ namespace ACRallyVR.Platform
             // 2) Réglages du jeu pour UEVR (on ne remplace jamais ceux du joueur)
             var profile = AppFolders.UevrProfile(Uevr.ProfileFolderName(game.Executable));
             Directory.CreateDirectory(profile);
-            ApplyProfileSettings(profile, recenterKey);
+            ApplyProfileSettings(profile, recenterKey, preset);
 
             // 3) Lancer le jeu (ou reprendre celui déjà ouvert)
             var processName = Path.GetFileNameWithoutExtension(game.Executable);
@@ -106,16 +106,17 @@ namespace ACRallyVR.Platform
         /// Commandes de démarrage (génération d'images coupée, luminosité) et réglages UEVR
         /// de départ. On ne remplace jamais ce que le joueur a modifié lui-même.
         /// </summary>
-        static void ApplyProfileSettings(string profile, int recenterKey)
+        static void ApplyProfileSettings(string profile, int recenterKey, GraphicsPreset preset)
         {
             var script = Path.Combine(profile, "user_script.txt");
             var current = File.Exists(script) ? File.ReadAllText(script) : null;
-            if (Uevr.ShouldWriteUserScript(current))
+            var wanted = Uevr.UserScript(preset);
+            if (Uevr.ShouldWriteUserScript(current, preset))
             {
-                File.WriteAllText(script, Uevr.DefaultUserScript);
-                AppFolders.WriteLog("Commandes de démarrage écrites : " + script);
+                File.WriteAllText(script, wanted);
+                AppFolders.WriteLog("Commandes de démarrage écrites (pré-réglage " + preset + ") : " + script);
             }
-            else if (current != null && current.Replace("\r\n", "\n").Trim() != Uevr.DefaultUserScript.Replace("\r\n", "\n").Trim())
+            else if (current != null && current.Replace("\r\n", "\n").Trim() != wanted.Replace("\r\n", "\n").Trim())
             {
                 AppFolders.WriteLog("user_script.txt modifié par le joueur : conservé tel quel");
             }

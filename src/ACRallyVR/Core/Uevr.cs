@@ -4,6 +4,15 @@ using System.Text.RegularExpressions;
 
 namespace ACRallyVR.Core
 {
+    /// <summary>Pré-réglage graphique appliqué pendant la VR.</summary>
+    public enum GraphicsPreset
+    {
+        Mine = 0,     // ne rien changer
+        Low = 1,      // petite config
+        Medium = 2,   // config moyenne
+        High = 3      // grosse config
+    }
+
     /// <summary>Tout ce qui concerne UEVR sans toucher au disque ni au réseau (testable).</summary>
     public static class Uevr
     {
@@ -103,15 +112,59 @@ namespace ACRallyVR.Core
         /// Vrai si on peut (ré)écrire user_script.txt : absent, ou écrit par une ancienne
         /// version d'ACRally-VR. Faux si le joueur l'a modifié lui-même.
         /// </summary>
-        public static bool ShouldWriteUserScript(string existing)
+        public static bool ShouldWriteUserScript(string existing) => ShouldWriteUserScript(existing, GraphicsPreset.Mine);
+
+        public static bool ShouldWriteUserScript(string existing, GraphicsPreset preset)
         {
             if (existing == null) return true;
             var norm = Normalize(existing);
-            if (norm == Normalize(DefaultUserScript)) return false; // déjà à jour
+            if (norm == Normalize(UserScript(preset))) return false; // déjà à jour
+            foreach (GraphicsPreset p in Enum.GetValues(typeof(GraphicsPreset)))
+                if (norm == Normalize(UserScript(p))) return true;   // autre pré-réglage écrit par nous
             foreach (var old in PreviousUserScripts)
                 if (norm == Normalize(old)) return true;
             return false;
         }
+
+        /// <summary>Commandes de démarrage complètes : réglages VR + pré-réglage graphique choisi.</summary>
+        public static string UserScript(GraphicsPreset preset)
+        {
+            var levels = PresetLevels(preset);
+            if (levels == null) return DefaultUserScript;
+            var sb = new System.Text.StringBuilder(DefaultUserScript);
+            foreach (var kv in levels) sb.Append(kv.Key).Append(' ').Append(kv.Value).Append("\r\n");
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// Niveaux de qualité du moteur Unreal (0 = bas, 1 = moyen, 2 = élevé, 3 = épique)
+        /// pour chaque pré-réglage. Null = on ne touche pas aux réglages du joueur.
+        /// </summary>
+        public static KeyValuePair<string, int>[] PresetLevels(GraphicsPreset preset)
+        {
+            switch (preset)
+            {
+                case GraphicsPreset.Low: return Levels(shadows: 1, gi: 1, reflections: 1, post: 1, effects: 1, foliage: 1, view: 2, textures: 2, aa: 2, shading: 1);
+                case GraphicsPreset.Medium: return Levels(shadows: 2, gi: 2, reflections: 2, post: 2, effects: 2, foliage: 2, view: 3, textures: 3, aa: 3, shading: 2);
+                case GraphicsPreset.High: return Levels(shadows: 3, gi: 3, reflections: 3, post: 3, effects: 3, foliage: 3, view: 3, textures: 3, aa: 3, shading: 3);
+                default: return null;
+            }
+        }
+
+        static KeyValuePair<string, int>[] Levels(int shadows, int gi, int reflections, int post, int effects,
+                                                   int foliage, int view, int textures, int aa, int shading) => new[]
+        {
+            new KeyValuePair<string, int>("sg.ShadowQuality", shadows),
+            new KeyValuePair<string, int>("sg.GlobalIlluminationQuality", gi),
+            new KeyValuePair<string, int>("sg.ReflectionQuality", reflections),
+            new KeyValuePair<string, int>("sg.PostProcessQuality", post),
+            new KeyValuePair<string, int>("sg.EffectsQuality", effects),
+            new KeyValuePair<string, int>("sg.FoliageQuality", foliage),
+            new KeyValuePair<string, int>("sg.ViewDistanceQuality", view),
+            new KeyValuePair<string, int>("sg.TextureQuality", textures),
+            new KeyValuePair<string, int>("sg.AntiAliasingQuality", aa),
+            new KeyValuePair<string, int>("sg.ShadingQuality", shading),
+        };
 
         static string Normalize(string s) => s.Replace("\r\n", "\n").Trim();
 
