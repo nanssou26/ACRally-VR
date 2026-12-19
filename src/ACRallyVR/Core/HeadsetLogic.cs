@@ -10,7 +10,9 @@ namespace ACRallyVR.Core
         None,
         VirtualDesktop,
         MetaLink,   // câble Link ou Air Link (application Meta Quest Link)
-        SteamVR     // Steam Link (ou SteamVR ouvert seul)
+        Pico,       // Pico Connect / Streaming Assistant (non testé)
+        Pimax,      // Pimax Play (non testé)
+        SteamVR     // SteamVR : Steam Link, Valve Index, HTC Vive, Bigscreen…
     }
 
     /// <summary>Mode VR choisi par le joueur.</summary>
@@ -41,8 +43,11 @@ namespace ACRallyVR.Core
         public const string VirtualDesktopProcess = "VirtualDesktop.Server";
         public static readonly string[] MetaLinkProcesses = { "OVRServer_x64", "OculusDash" };
         public static readonly string[] SteamVRProcesses = { "vrserver", "vrcompositor" };
+        // Noms relevés dans Chihuahua et la documentation des éditeurs : non vérifiés sur un vrai casque.
+        public static readonly string[] PicoProcesses = { "PICO Connect", "Streaming Assistant", "PicoStreamingAssistant" };
+        public static readonly string[] PimaxProcesses = { "PimaxClient", "Pimax Play", "PiService", "pi_server" };
 
-        public enum XrKind { Unknown, VirtualDesktop, Meta, SteamVR }
+        public enum XrKind { Unknown, VirtualDesktop, Meta, Pico, Pimax, SteamVR }
 
         /// <summary>Reconnaît le runtime OpenXR actif d'après son fichier .json.</summary>
         public static XrKind ClassifyOpenXrRuntime(string activeRuntimePath)
@@ -53,6 +58,8 @@ namespace ACRallyVR.Core
             var full = p.ToLowerInvariant();
             if (file.StartsWith("virtualdesktop") || full.Contains("\\virtual desktop")) return XrKind.VirtualDesktop;
             if (file.StartsWith("oculus") || file.StartsWith("meta") || full.Contains("\\oculus\\")) return XrKind.Meta;
+            if (file.Contains("pico") || full.Contains("\\pico")) return XrKind.Pico;
+            if (file.Contains("pimax") || full.Contains("\\pimax")) return XrKind.Pimax;
             if (file.StartsWith("steamxr") || full.Contains("\\steamvr\\")) return XrKind.SteamVR;
             return XrKind.Unknown;
         }
@@ -76,7 +83,9 @@ namespace ACRallyVR.Core
             string name;
             if (procs.Contains(VirtualDesktopProcess)) { c = Connection.VirtualDesktop; name = "Virtual Desktop"; }
             else if (MetaLinkProcesses.Any(procs.Contains)) { c = Connection.MetaLink; name = Strings.T("hs.name.link"); }
-            else if (steamVrOn) { c = Connection.SteamVR; name = "Steam Link"; }
+            else if (PicoProcesses.Any(procs.Contains)) { c = Connection.Pico; name = "Pico Connect"; }
+            else if (PimaxProcesses.Any(procs.Contains)) { c = Connection.Pimax; name = "Pimax Play"; }
+            else if (steamVrOn) { c = Connection.SteamVR; name = Strings.T("hs.name.steamvr"); }
             else return NoHeadset();
 
             if (steamVrOn) return Ok(c, Strings.F("hs.via.steamvr", name));
@@ -103,12 +112,28 @@ namespace ACRallyVR.Core
                 return NeedsSetting(Connection.MetaLink, Strings.T("hs.link.setup"), Strings.T("hs.link.help"));
             }
 
-            // 3) Steam Link : passe forcément par SteamVR, mais on utilise son mode OpenXR.
+            // 3) Pico Connect (non testé) : son propre runtime OpenXR, ou celui de SteamVR
+            if (PicoProcesses.Any(procs.Contains))
+            {
+                if (xr == XrKind.Pico || xr == XrKind.SteamVR)
+                    return Ok(Connection.Pico, Strings.T("hs.pico"));
+                return NeedsSetting(Connection.Pico, Strings.T("hs.pico.setup"), Strings.T("hs.pico.help"));
+            }
+
+            // 4) Pimax Play (non testé) : runtime OpenXR de Pimax, ou celui de SteamVR
+            if (PimaxProcesses.Any(procs.Contains))
+            {
+                if (xr == XrKind.Pimax || xr == XrKind.SteamVR)
+                    return Ok(Connection.Pimax, Strings.T("hs.pimax"));
+                return NeedsSetting(Connection.Pimax, Strings.T("hs.pimax.setup"), Strings.T("hs.pimax.help"));
+            }
+
+            // 5) SteamVR : Steam Link, Valve Index, HTC Vive… On utilise son mode OpenXR.
             if (SteamVRProcesses.Any(procs.Contains))
             {
                 if (xr == XrKind.SteamVR)
-                    return Ok(Connection.SteamVR, Strings.T("hs.steamlink"));
-                return NeedsSetting(Connection.SteamVR, Strings.T("hs.steamlink.setup"), Strings.T("hs.steamlink.help"));
+                    return Ok(Connection.SteamVR, Strings.T("hs.steamvr"));
+                return NeedsSetting(Connection.SteamVR, Strings.T("hs.steamvr.setup"), Strings.T("hs.steamlink.help"));
             }
 
             return NoHeadset();

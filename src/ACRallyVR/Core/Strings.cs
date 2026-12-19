@@ -189,12 +189,43 @@ namespace ACRallyVR.Core
                 "Abre la aplicación Meta Quest Link en el PC → Ajustes → General y haz clic en «Establecer Meta Quest Link como runtime OpenXR activo».",
                 "Apri l'app Meta Quest Link sul PC → Impostazioni → Generali, poi clicca su «Imposta Meta Quest Link come runtime OpenXR attivo».",
                 "Öffne die Meta-Quest-Link-App am PC → Einstellungen → Allgemein und klicke auf „Meta Quest Link als aktive OpenXR-Runtime festlegen“." },
-            ["hs.steamlink"] = new[] {
-                "Steam Link détecté", "Steam Link detected", "Steam Link detectado", "Steam Link rilevato", "Steam Link erkannt" },
-            ["hs.steamlink.setup"] = new[] {
-                "Steam Link détecté, réglage à faire", "Steam Link detected, setting needed",
-                "Steam Link detectado, falta un ajuste", "Steam Link rilevato, impostazione da fare",
-                "Steam Link erkannt, Einstellung nötig" },
+            ["hs.steamvr"] = new[] {
+                "SteamVR détecté (Steam Link, Index, Vive…)", "SteamVR detected (Steam Link, Index, Vive…)",
+                "SteamVR detectado (Steam Link, Index, Vive…)", "SteamVR rilevato (Steam Link, Index, Vive…)",
+                "SteamVR erkannt (Steam Link, Index, Vive…)" },
+            ["hs.steamvr.setup"] = new[] {
+                "SteamVR détecté, réglage à faire", "SteamVR detected, setting needed",
+                "SteamVR detectado, falta un ajuste", "SteamVR rilevato, impostazione da fare",
+                "SteamVR erkannt, Einstellung nötig" },
+            ["hs.name.steamvr"] = new[] {
+                "SteamVR (Steam Link, Index, Vive…)", "SteamVR (Steam Link, Index, Vive…)", "SteamVR (Steam Link, Index, Vive…)",
+                "SteamVR (Steam Link, Index, Vive…)", "SteamVR (Steam Link, Index, Vive…)" },
+            ["hs.pico"] = new[] {
+                "Pico Connect détecté (non testé)", "Pico Connect detected (untested)", "Pico Connect detectado (sin probar)",
+                "Pico Connect rilevato (non testato)", "Pico Connect erkannt (ungetestet)" },
+            ["hs.pico.setup"] = new[] {
+                "Pico Connect détecté, réglage à faire", "Pico Connect detected, setting needed",
+                "Pico Connect detectado, falta un ajuste", "Pico Connect rilevato, impostazione da fare",
+                "Pico Connect erkannt, Einstellung nötig" },
+            ["hs.pico.help"] = new[] {
+                "Lancez SteamVR puis, dans SteamVR : menu ≡ → Paramètres → OpenXR → « Définir SteamVR comme runtime OpenXR ». Ou choisissez le mode SteamVR ci-dessous.",
+                "Start SteamVR, then in SteamVR: ≡ menu → Settings → OpenXR → “Set SteamVR as OpenXR Runtime”. Or choose SteamVR mode below.",
+                "Inicia SteamVR y, en SteamVR: menú ≡ → Ajustes → OpenXR → «Establecer SteamVR como runtime OpenXR». O elige el modo SteamVR abajo.",
+                "Avvia SteamVR, poi in SteamVR: menu ≡ → Impostazioni → OpenXR → «Imposta SteamVR come runtime OpenXR». Oppure scegli la modalità SteamVR qui sotto.",
+                "Starte SteamVR und dort: Menü ≡ → Einstellungen → OpenXR → „SteamVR als OpenXR-Runtime festlegen“. Oder wähle unten den SteamVR-Modus." },
+            ["hs.pimax"] = new[] {
+                "Pimax Play détecté (non testé)", "Pimax Play detected (untested)", "Pimax Play detectado (sin probar)",
+                "Pimax Play rilevato (non testato)", "Pimax Play erkannt (ungetestet)" },
+            ["hs.pimax.setup"] = new[] {
+                "Pimax Play détecté, réglage à faire", "Pimax Play detected, setting needed",
+                "Pimax Play detectado, falta un ajuste", "Pimax Play rilevato, impostazione da fare",
+                "Pimax Play erkannt, Einstellung nötig" },
+            ["hs.pimax.help"] = new[] {
+                "Dans Pimax Play, activez le runtime OpenXR de Pimax. Ou lancez SteamVR et choisissez le mode SteamVR ci-dessous.",
+                "In Pimax Play, enable Pimax's OpenXR runtime. Or start SteamVR and choose SteamVR mode below.",
+                "En Pimax Play, activa el runtime OpenXR de Pimax. O inicia SteamVR y elige el modo SteamVR abajo.",
+                "In Pimax Play, attiva il runtime OpenXR di Pimax. Oppure avvia SteamVR e scegli la modalità SteamVR qui sotto.",
+                "Aktiviere in Pimax Play die OpenXR-Runtime von Pimax. Oder starte SteamVR und wähle unten den SteamVR-Modus." },
             ["hs.steamlink.help"] = new[] {
                 "Dans SteamVR sur le PC : menu ≡ → Paramètres → OpenXR, puis cliquez sur « Définir SteamVR comme runtime OpenXR ».",
                 "In SteamVR on the PC: ≡ menu → Settings → OpenXR, then click “Set SteamVR as OpenXR Runtime”.",
@@ -220,11 +251,11 @@ namespace ACRallyVR.Core
                 "Aucun casque détecté", "No headset detected", "Ningún visor detectado",
                 "Nessun visore rilevato", "Kein Headset erkannt" },
             ["hs.none.help"] = new[] {
-                "Allumez votre casque et connectez-le au PC avec l'une de ces méthodes :\n• Câble Link ou Air Link : lancez l'application Meta Quest Link sur le PC.\n• Virtual Desktop : lancez Virtual Desktop dans le casque.\n• Steam Link : lancez Steam Link dans le casque.\nLa détection se met à jour toute seule.",
-                "Turn on your headset and connect it to the PC in one of these ways:\n• Link cable or Air Link: start the Meta Quest Link app on the PC.\n• Virtual Desktop: start Virtual Desktop in the headset.\n• Steam Link: start Steam Link in the headset.\nDetection updates by itself.",
-                "Enciende el visor y conéctalo al PC de una de estas formas:\n• Cable Link o Air Link: abre la aplicación Meta Quest Link en el PC.\n• Virtual Desktop: abre Virtual Desktop en el visor.\n• Steam Link: abre Steam Link en el visor.\nLa detección se actualiza sola.",
-                "Accendi il visore e collegalo al PC in uno di questi modi:\n• Cavo Link o Air Link: avvia l'app Meta Quest Link sul PC.\n• Virtual Desktop: avvia Virtual Desktop nel visore.\n• Steam Link: avvia Steam Link nel visore.\nIl rilevamento si aggiorna da solo.",
-                "Schalte dein Headset ein und verbinde es auf eine dieser Arten mit dem PC:\n• Link-Kabel oder Air Link: Meta-Quest-Link-App am PC starten.\n• Virtual Desktop: Virtual Desktop im Headset starten.\n• Steam Link: Steam Link im Headset starten.\nDie Erkennung aktualisiert sich selbst." },
+                "Allumez votre casque et connectez-le au PC :\n• Quest : application Meta Quest Link (câble ou Air Link), Virtual Desktop ou Steam Link.\n• Pico : Virtual Desktop ou Pico Connect.\n• Index, Vive, Pimax… : lancez SteamVR (ou Pimax Play).\nLa détection se met à jour toute seule.",
+                "Turn on your headset and connect it to the PC:\n• Quest: Meta Quest Link app (cable or Air Link), Virtual Desktop or Steam Link.\n• Pico: Virtual Desktop or Pico Connect.\n• Index, Vive, Pimax…: start SteamVR (or Pimax Play).\nDetection updates by itself.",
+                "Enciende el visor y conéctalo al PC:\n• Quest: aplicación Meta Quest Link (cable o Air Link), Virtual Desktop o Steam Link.\n• Pico: Virtual Desktop o Pico Connect.\n• Index, Vive, Pimax…: inicia SteamVR (o Pimax Play).\nLa detección se actualiza sola.",
+                "Accendi il visore e collegalo al PC:\n• Quest: app Meta Quest Link (cavo o Air Link), Virtual Desktop o Steam Link.\n• Pico: Virtual Desktop o Pico Connect.\n• Index, Vive, Pimax…: avvia SteamVR (o Pimax Play).\nIl rilevamento si aggiorna da solo.",
+                "Schalte dein Headset ein und verbinde es mit dem PC:\n• Quest: Meta-Quest-Link-App (Kabel oder Air Link), Virtual Desktop oder Steam Link.\n• Pico: Virtual Desktop oder Pico Connect.\n• Index, Vive, Pimax…: SteamVR (oder Pimax Play) starten.\nDie Erkennung aktualisiert sich selbst." },
 
             // ---------- Lancement ----------
             ["run.checkuevr"] = new[] {

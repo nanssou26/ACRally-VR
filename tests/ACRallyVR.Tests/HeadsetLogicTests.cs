@@ -126,5 +126,69 @@ namespace ACRallyVR.Tests
             Assert.Equal(Connection.SteamVR, s.Connection);
             Assert.True(s.Ready);
         }
+
+        // ---------- Autres casques (non testés en vrai) ----------
+
+        [Fact]
+        public void PicoConnectAvecRuntimeSteamVR()
+        {
+            var s = HeadsetLogic.Detect(new[] { "PICO Connect", "vrserver" }, SteamXr);
+            Assert.Equal(Connection.Pico, s.Connection);
+            Assert.True(s.Ready);
+        }
+
+        [Fact]
+        public void PicoConnectAvecSonPropreRuntime()
+        {
+            var s = HeadsetLogic.Detect(new[] { "Streaming Assistant" }, @"C:\Program Files\PICO Connect\openxr\pico_openxr.json");
+            Assert.Equal(Connection.Pico, s.Connection);
+            Assert.True(s.Ready);
+        }
+
+        [Fact]
+        public void PicoConnectSansRuntimeDemandeLeReglage()
+        {
+            var s = HeadsetLogic.Detect(new[] { "PICO Connect" }, MetaXr);
+            Assert.Equal(Connection.Pico, s.Connection);
+            Assert.False(s.Ready);
+        }
+
+        [Fact]
+        public void PimaxPlayAvecSonRuntime()
+        {
+            var s = HeadsetLogic.Detect(new[] { "PimaxClient" }, @"C:\Program Files\Pimax\Runtime\pimax_openxr.json");
+            Assert.Equal(Connection.Pimax, s.Connection);
+            Assert.True(s.Ready);
+        }
+
+        [Fact]
+        public void PimaxPlaySansRuntimeDemandeLeReglage()
+        {
+            var s = HeadsetLogic.Detect(new[] { "PimaxClient" }, null);
+            Assert.Equal(Connection.Pimax, s.Connection);
+            Assert.False(s.Ready);
+        }
+
+        [Fact]
+        public void IndexOuViveViaSteamVRNeDitPlusSteamLink()
+        {
+            var s = HeadsetLogic.Detect(new[] { "vrserver", "vrcompositor" }, SteamXr);
+            Assert.Equal(Connection.SteamVR, s.Connection);
+            Assert.StartsWith("SteamVR", s.Title);
+        }
+
+        [Fact]
+        public void PicoEnModeSteamVR()
+        {
+            var s = HeadsetLogic.Detect(new[] { "PICO Connect", "vrserver" }, null, VrMode.SteamVR);
+            Assert.Equal(Connection.Pico, s.Connection);
+            Assert.True(s.Ready);
+        }
+
+        [Theory]
+        [InlineData(@"C:\Program Files\PICO Connect\pico_openxr.json", HeadsetLogic.XrKind.Pico)]
+        [InlineData(@"C:\Pimax\pimax-openxr.json", HeadsetLogic.XrKind.Pimax)]
+        public void ReconnaitLesRuntimesPicoEtPimax(string path, HeadsetLogic.XrKind expected) =>
+            Assert.Equal(expected, HeadsetLogic.ClassifyOpenXrRuntime(path));
     }
 }

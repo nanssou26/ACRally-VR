@@ -19,16 +19,20 @@ La VR officielle d'Assetto Corsa Rally n'est pas encore sortie. On peut déjà y
 4. installe les bons réglages ;
 5. lance le jeu en VR.
 
-### Casques et branchements
+### Casques compatibles
 
-Testé en priorité avec le **Meta Quest 3** :
+| Casque | Branchement | État |
+|---|---|---|
+| **Meta Quest 3** | Câble Link, Virtual Desktop | ✅ Testé |
+| Meta Quest 3 | Air Link, Steam Link | 🟡 Non testé (même logiciel que le câble / SteamVR) |
+| Meta Quest 2, 3S, Pro | Câble Link, Air Link, Virtual Desktop, Steam Link | 🟡 Non testé (fonctionnement identique au Quest 3) |
+| Pico 4 / Neo | Virtual Desktop | 🟡 Non testé |
+| Pico 4 / Neo | Pico Connect | 🟡 Non testé |
+| Valve Index, HTC Vive, Bigscreen Beyond… | SteamVR | 🟡 Non testé |
+| Pimax | Pimax Play ou SteamVR | 🟡 Non testé |
 
-| Branchement | Pris en charge |
-|---|---|
-| Câble Link | ✔ |
-| Air Link | ✔ |
-| Steam Link | ✔ |
-| Virtual Desktop | ✔ |
+> 🙏 **Vous avez un autre casque ?** Votre retour est précieux : l'auteur n'a qu'un Quest 3 pour tester.
+> Dites-nous si ça marche (ou pas) via ce [formulaire de retour](../../issues/new?template=retour-casque.md).
 
 ### Utilisation
 
@@ -60,16 +64,20 @@ Assetto Corsa Rally does not have official VR yet. You can already play it with 
 4. applies the right settings;
 5. launches the game in VR.
 
-### Headsets and connections
+### Compatible headsets
 
-Tested first with the **Meta Quest 3**:
+| Headset | Connection | Status |
+|---|---|---|
+| **Meta Quest 3** | Link cable, Virtual Desktop | ✅ Tested |
+| Meta Quest 3 | Air Link, Steam Link | 🟡 Untested (same software as cable / SteamVR) |
+| Meta Quest 2, 3S, Pro | Link cable, Air Link, Virtual Desktop, Steam Link | 🟡 Untested (works the same as Quest 3) |
+| Pico 4 / Neo | Virtual Desktop | 🟡 Untested |
+| Pico 4 / Neo | Pico Connect | 🟡 Untested |
+| Valve Index, HTC Vive, Bigscreen Beyond… | SteamVR | 🟡 Untested |
+| Pimax | Pimax Play or SteamVR | 🟡 Untested |
 
-| Connection | Supported |
-|---|---|
-| Link cable | ✔ |
-| Air Link | ✔ |
-| Steam Link | ✔ |
-| Virtual Desktop | ✔ |
+> 🙏 **Got another headset?** Your feedback matters: the author only has a Quest 3 to test with.
+> Tell us whether it works (or not) using this [feedback form](../../issues/new?template=retour-casque.md).
 
 ### How to use
 
