@@ -72,6 +72,29 @@ namespace ACRallyVR.Core
             ["preset.low"] = new[] { "Petite config", "Low-end PC", "PC modesto", "PC base", "Schwacher PC" },
             ["preset.medium"] = new[] { "Config moyenne", "Mid-range PC", "PC medio", "PC medio", "Mittlerer PC" },
             ["preset.high"] = new[] { "Grosse config", "High-end PC", "PC potente", "PC potente", "Starker PC" },
+            ["wheel.button"] = new[] {
+                "Bouton du volant…", "Wheel button…", "Botón del volante…", "Pulsante del volante…", "Lenkradtaste…" },
+            ["wheel.none"] = new[] { "Aucun bouton", "No button", "Ningún botón", "Nessun pulsante", "Keine Taste" },
+            ["wheel.bound"] = new[] {
+                "{0} – bouton {1}", "{0} – button {1}", "{0} – botón {1}", "{0} – pulsante {1}", "{0} – Taste {1}" },
+            ["wheel.press"] = new[] {
+                "Appuyez sur le bouton de votre volant (ou manette) qui servira à recentrer la vue…",
+                "Press the button on your wheel (or controller) you want to use to recenter the view…",
+                "Pulsa el botón del volante (o mando) que quieras usar para recentrar la vista…",
+                "Premi il pulsante del volante (o controller) che vuoi usare per ricentrare la vista…",
+                "Drücke die Taste an deinem Lenkrad (oder Controller), mit der du die Ansicht zentrieren möchtest…" },
+            ["wheel.nodevice"] = new[] {
+                "Aucun volant ni manette détecté.", "No wheel or controller detected.",
+                "No se detectó ningún volante ni mando.", "Nessun volante o controller rilevato.",
+                "Kein Lenkrad oder Controller erkannt." },
+            ["wheel.cancel"] = new[] { "Annuler", "Cancel", "Cancelar", "Annulla", "Abbrechen" },
+            ["wheel.clear"] = new[] { "Retirer", "Remove", "Quitar", "Rimuovi", "Entfernen" },
+            ["done.recenter.wheel"] = new[] {
+                "• Recentrer la vue : bouton {0} de « {1} » (gardez ACR VR ouvert).",
+                "• Recenter view: button {0} on “{1}” (keep ACR VR open).",
+                "• Recentrar la vista: botón {0} de «{1}» (deja ACR VR abierto).",
+                "• Ricentrare la vista: pulsante {0} di «{1}» (lascia ACR VR aperto).",
+                "• Ansicht zentrieren: Taste {0} an „{1}“ (ACR VR geöffnet lassen)." },
             ["preset.note"] = new[] {
                 "Uniquement en VR : en rejouant sur écran, vous retrouvez vos réglages habituels.",
                 "VR only: when you play on your monitor again, your usual settings are back.",

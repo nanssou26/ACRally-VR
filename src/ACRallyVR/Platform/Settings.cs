@@ -41,6 +41,11 @@ namespace ACRallyVR.Platform
 
         public static void SaveRecenterKey(int vk) => Save("recentrer", vk.ToString());
 
+        public static WheelBinding LoadWheel() =>
+            Load().TryGetValue("bouton_volant", out var w) ? WheelBinding.Parse(w) : null;
+
+        public static void SaveWheel(WheelBinding w) => Save("bouton_volant", w?.Serialize() ?? "");
+
         public static GraphicsPreset LoadPreset() =>
             Load().TryGetValue("qualite", out var q) && int.TryParse(q, out var v) && v >= 0 && v <= 3
                 ? (GraphicsPreset)v : GraphicsPreset.Mine;

@@ -15,7 +15,8 @@ namespace ACRallyVR.Platform
         /// <summary>Attente après l'ouverture de la fenêtre, avant d'activer la VR.</summary>
         const int InjectDelaySeconds = 15;
 
-        public static async Task Run(GameInstall game, VrMode mode, int recenterKey, GraphicsPreset preset, Action<string> progress)
+        public static async Task Run(GameInstall game, VrMode mode, int recenterKey, GraphicsPreset preset,
+                                     WheelBinding wheel, Action<string> progress)
         {
             AppFolders.WriteLog("=== Jouer en VR (" + mode + ") : " + game.Executable);
 
@@ -91,8 +92,12 @@ namespace ACRallyVR.Platform
             });
             AppFolders.WriteLog("VR activée");
 
-            // Quand le joueur quitte le jeu : remettre ses réglages pour l'écran.
+            // Bouton du volant → touche de recentrage, tant que le jeu tourne.
             var running = proc;
+            if (wheel != null && recenterKey > 0)
+                _ = Joysticks.WatchWhile(wheel, recenterKey, () => { try { return !running.HasExited; } catch (Exception) { return false; } });
+
+            // Quand le joueur quitte le jeu : remettre ses réglages pour l'écran.
             _ = Task.Run(async () =>
             {
                 try { running.WaitForExit(); } catch (Exception) { }

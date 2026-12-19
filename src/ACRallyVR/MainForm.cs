@@ -34,6 +34,9 @@ namespace ACRallyVR
         readonly Label captionGame = Caption(), captionHeadset = Caption(), captionSettings = Caption();
         readonly Label modeLabel = SmallLabel(), recenterLabel = SmallLabel(), presetLabel = SmallLabel();
         readonly Label presetNote = new Label();
+        readonly Button wheelButton = new Button();
+        readonly Label wheelLabel = new Label();
+        WheelBinding wheel = Settings.LoadWheel();
         readonly Label footer = new Label();
         readonly LinkLabel legalLink = new LinkLabel();
         /// <summary>Auteur de l'application (affiché en bas et dans les mentions légales).</summary>
@@ -61,7 +64,7 @@ namespace ACRallyVR
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
-            ClientSize = new Size(W, 690);
+            ClientSize = new Size(W, 760);
             BackColor = Theme.Background;
             ForeColor = Theme.Text;
             DoubleBuffered = true;
@@ -163,8 +166,24 @@ namespace ACRallyVR
             presetNote.AutoSize = false; presetNote.Height = 34; presetNote.ForeColor = Grey;
             presetNote.BackColor = Theme.Card; presetNote.Font = Theme.Ui(8f);
 
+            // Bouton du volant pour recentrer (en plus de la touche du clavier)
+            wheelButton.FlatStyle = FlatStyle.Flat;
+            wheelButton.FlatAppearance.BorderColor = Theme.CardBorder;
+            wheelButton.FlatAppearance.MouseOverBackColor = Theme.CardBorder;
+            wheelButton.BackColor = Theme.Background;
+            wheelButton.ForeColor = Theme.Text;
+            wheelButton.AutoSize = true;
+            wheelButton.Cursor = Cursors.Hand;
+            wheelButton.Dock = DockStyle.Left;
+            wheelButton.Click += (s, e) => AssignWheelButton();
+            wheelLabel.AutoSize = false; wheelLabel.Height = 22; wheelLabel.ForeColor = Grey;
+            wheelLabel.BackColor = Theme.Card; wheelLabel.TextAlign = ContentAlignment.MiddleLeft;
+            wheelLabel.AutoEllipsis = true; wheelLabel.Font = Theme.Ui(8.5f);
+            var wheelRow = new Panel { Height = 38, BackColor = Theme.Card, Padding = new Padding(0, 6, 0, 0) };
+            wheelRow.Controls.Add(wheelButton);
+
             cards.Controls.Add(Card(captionSettings, modeLabel, openXrRadio, steamVrRadio, Spacer(6),
-                presetLabel, presetHolder, presetNote, recenterLabel, boxHolder), 2, 0);
+                presetLabel, presetHolder, presetNote, recenterLabel, boxHolder, wheelRow, wheelLabel), 2, 0);
 
             // Pied de page centré : mentions courtes + lien « Mentions légales »
             footer.ForeColor = Grey; footer.AutoSize = true; footer.Font = Theme.Ui(8.5f);
@@ -212,6 +231,26 @@ namespace ACRallyVR
             }, TaskScheduler.FromCurrentSynchronizationContext());
         }
 
+        void ShowWheel() => wheelLabel.Text = wheel == null
+            ? Strings.T("wheel.none")
+            : Strings.F("wheel.bound", string.IsNullOrEmpty(wheel.Name) ? "#" + (wheel.Device + 1) : wheel.Name, wheel.Button);
+
+        void AssignWheelButton()
+        {
+            using (var dlg = new WheelCaptureForm(wheel != null))
+            {
+                var r = dlg.ShowDialog(this);
+                if (r == DialogResult.OK) wheel = dlg.Result;
+                else if (r == DialogResult.Abort) wheel = null;
+                else return;
+            }
+            Settings.SaveWheel(wheel);
+            // Le volant envoie la touche de recentrage : il en faut une (F9 par défaut).
+            if (wheel != null && recenterBox.SelectedIndex == 0)
+                recenterBox.SelectedIndex = Array.FindIndex(Uevr.RecenterKeys, k => k.Value == Uevr.DefaultRecenterKey);
+            ShowWheel();
+        }
+
         /// <summary>Barre de titre sombre (Windows 10 20H1+ / Windows 11).</summary>
         protected override void OnHandleCreated(EventArgs e)
         {
@@ -250,6 +289,8 @@ namespace ACRallyVR
             presetBox.Items[3] = Strings.T("preset.high");
             if (presetIndex >= 0) presetBox.SelectedIndex = presetIndex;
             presetNote.Text = Strings.T("preset.note");
+            wheelButton.Text = Strings.T("wheel.button");
+            ShowWheel();
             var keyIndex = recenterBox.SelectedIndex;
             for (var i = 0; i < Uevr.RecenterKeys.Length && i < recenterBox.Items.Count; i++)
                 recenterBox.Items[i] = Strings.T(Uevr.RecenterKeys[i].Key);
@@ -399,17 +440,19 @@ namespace ACRallyVR
             if (!CanPlay) return;
             running = true;
             UpdatePlayButton();
-            openXrRadio.Enabled = steamVrRadio.Enabled = recheckButton.Enabled = recenterBox.Enabled = presetBox.Enabled = false;
+            openXrRadio.Enabled = steamVrRadio.Enabled = recheckButton.Enabled = recenterBox.Enabled = presetBox.Enabled = wheelButton.Enabled = false;
             try
             {
                 await VrLauncher.Run(game, headset.Mode, Uevr.RecenterKeys[recenterBox.SelectedIndex].Value,
-                    (GraphicsPreset)presetBox.SelectedIndex,
+                    (GraphicsPreset)presetBox.SelectedIndex, wheel,
                     text => SetStatus(text, Theme.Info));
                 SetStatus(Strings.T("run.done"), Green);
                 MessageBox.Show(this,
                     Strings.T("done.title") + "\n\n" +
                     Strings.T("done.menu") + "\n" +
                     (recenterBox.SelectedIndex > 0 ? Strings.F("done.recenter", recenterBox.SelectedItem) + "\n" : "") +
+                    (wheel != null && recenterBox.SelectedIndex > 0
+                        ? Strings.F("done.recenter.wheel", wheel.Button, wheel.Name) + "\n" : "") +
                     Strings.T("done.camera") + "\n" +
                     Strings.T("done.settings") + "\n" +
                     Strings.T("done.brightness"),
@@ -431,7 +474,7 @@ namespace ACRallyVR
             finally
             {
                 running = false;
-                openXrRadio.Enabled = steamVrRadio.Enabled = recheckButton.Enabled = recenterBox.Enabled = presetBox.Enabled = true;
+                openXrRadio.Enabled = steamVrRadio.Enabled = recheckButton.Enabled = recenterBox.Enabled = presetBox.Enabled = wheelButton.Enabled = true;
                 UpdatePlayButton();
             }
         }
