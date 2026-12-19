@@ -20,7 +20,7 @@ namespace ACRallyVR.Platform
             AppFolders.WriteLog("=== Jouer en VR (" + mode + ") : " + game.Executable);
 
             // 1) UEVR
-            progress("Vérification d'UEVR…");
+            progress(Strings.T("run.checkuevr"));
             await UevrInstaller.EnsureInstalled(progress);
             AppFolders.WriteLog("UEVR " + Uevr.ShortVersion(UevrInstaller.InstalledVersion) + " prêt");
 
@@ -36,11 +36,11 @@ namespace ACRallyVR.Platform
             if (launchedNow)
             {
                 // Jeu fermé : on peut préparer ses réglages pour la VR.
-                progress("Préparation des réglages du jeu pour la VR…");
+                progress(Strings.T("run.prepare"));
                 try { GameSettingsSwitcher.ApplyForVr(processName); }
                 catch (Exception ex) { AppFolders.WriteLog("Réglages du jeu non modifiés : " + ex.Message); }
 
-                progress("Lancement du jeu…");
+                progress(Strings.T("run.launch"));
                 Process.Start("steam://rungameid/" + SteamLibrary.GameAppId);
             }
 
@@ -51,8 +51,8 @@ namespace ACRallyVR.Platform
                 proc = FindGame(processName);
                 if (proc != null && IsRenderingReady(proc)) break;
                 if (waited >= GameStartTimeoutSeconds)
-                    throw new Exception("Le jeu ne s'est pas ouvert. Lancez-le depuis Steam puis cliquez à nouveau sur « Jouer en VR ».");
-                progress(proc == null ? "Lancement du jeu… (" + waited + " s)" : "Démarrage du jeu… (" + waited + " s)");
+                    throw new Exception(Strings.T("err.gamenotopen"));
+                progress(Strings.F(proc == null ? "run.launch.wait" : "run.loading.wait", waited));
                 await Task.Delay(1000);
                 waited++;
             }
@@ -60,7 +60,7 @@ namespace ACRallyVR.Platform
 
             if (Injector.IsLoaded(proc, Uevr.BackendDll))
             {
-                progress("La VR est déjà active dans le jeu.");
+                progress(Strings.T("run.already"));
                 return;
             }
 
@@ -68,13 +68,13 @@ namespace ACRallyVR.Platform
             var delay = launchedNow ? InjectDelaySeconds : 3;
             for (var s = delay; s > 0; s--)
             {
-                if (proc.HasExited) throw new Exception("Le jeu s'est fermé pendant le démarrage.");
-                progress("Activation de la VR dans " + s + " s…");
+                if (proc.HasExited) throw new Exception(Strings.T("err.gameclosed"));
+                progress(Strings.F("run.countdown", s));
                 await Task.Delay(1000);
             }
 
             // 6) Injection : neutraliser les plugins VR du jeu, runtime, puis UEVR
-            progress("Activation de la VR…");
+            progress(Strings.T("run.inject"));
             await Task.Run(() =>
             {
                 foreach (var dll in Uevr.InjectionOrder(mode))
@@ -99,7 +99,7 @@ namespace ACRallyVR.Platform
                 await Task.Delay(3000);   // laisser le jeu finir d'écrire ses fichiers
                 GameSettingsSwitcher.RestoreIfPending(processName);
             });
-            progress("VR activée ! Mettez votre casque.");
+            progress(Strings.T("run.done"));
         }
 
         /// <summary>

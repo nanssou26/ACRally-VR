@@ -26,6 +26,12 @@ namespace ACRallyVR
         readonly RadioButton openXrRadio = new RadioButton();
         readonly RadioButton steamVrRadio = new RadioButton();
         readonly ComboBox recenterBox = new ComboBox();
+        readonly ComboBox languageBox = new ComboBox();
+        readonly LogoControl logo = new LogoControl();
+        readonly Label captionGame = Caption(), captionHeadset = Caption(), captionSettings = Caption();
+        readonly Label modeLabel = RowLabel(), recenterLabel = RowLabel();
+        readonly Label footer = new Label();
+        readonly Version version = typeof(MainForm).Assembly.GetName().Version;
         readonly Timer headsetTimer = new Timer { Interval = 3000 };
 
         GameInstall game;
@@ -36,7 +42,6 @@ namespace ACRallyVR
 
         public MainForm()
         {
-            var version = typeof(MainForm).Assembly.GetName().Version;
             Text = "ACR VR";
             SuspendLayout();
             // Tailles écrites pour un écran à 100 % : Windows les agrandit
@@ -52,11 +57,27 @@ namespace ACRallyVR
             ForeColor = Theme.Text;
             try { Icon = LogoControl.MakeIcon(); } catch (Exception) { }
 
-            var logo = new LogoControl
+            logo.Dock = DockStyle.Top;
+            logo.Height = 112;
+
+            // Choix de la langue, en haut à droite du bandeau
+            languageBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            languageBox.FlatStyle = FlatStyle.Flat;
+            languageBox.BackColor = Theme.Card;
+            languageBox.ForeColor = Theme.Text;
+            languageBox.Width = 110;
+            languageBox.Items.AddRange(Strings.Names);
+            languageBox.SelectedIndex = Strings.Lang;
+            languageBox.Location = new Point(600 - languageBox.Width - 16, 14);
+            languageBox.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            languageBox.Cursor = Cursors.Hand;
+            languageBox.SelectedIndexChanged += (s, e) =>
             {
-                Dock = DockStyle.Top, Height = 112,
-                Subtitle = "Assetto Corsa Rally en réalité virtuelle"
+                Strings.Lang = languageBox.SelectedIndex;
+                Settings.SaveLanguage(Strings.Lang);
+                ApplyTexts();
             };
+            logo.Controls.Add(languageBox);
 
             var layout = new TableLayoutPanel
             {
@@ -68,18 +89,18 @@ namespace ACRallyVR
             // --- Encadré « Jeu »
             StyleTitle(gameTitle);
             StyleDetail(gameDetail, 24);
-            var gameCard = Card(76, Caption("JEU"), gameTitle, gameDetail);
+            var gameCard = Card(76, captionGame, gameTitle, gameDetail);
 
             // --- Encadré « Casque »
             StyleTitle(headsetTitle);
             StyleDetail(headsetDetail, 72);
-            var headsetCard = Card(130, Caption("CASQUE"), headsetTitle, headsetDetail);
+            var headsetCard = Card(130, captionHeadset, headsetTitle, headsetDetail);
 
             // --- Encadré « Réglages » : mode VR + touche pour recentrer
             var modeRow = Row();
-            modeRow.Controls.Add(RowLabel("Mode VR"));
-            StyleRadio(openXrRadio, "OpenXR (recommandé)");
-            StyleRadio(steamVrRadio, "SteamVR");
+            modeRow.Controls.Add(modeLabel);
+            StyleRadio(openXrRadio);
+            StyleRadio(steamVrRadio);
             steamVrRadio.Margin = new Padding(14, 3, 0, 0);
             openXrRadio.Checked = mode == VrMode.OpenXR;
             steamVrRadio.Checked = mode == VrMode.SteamVR;
@@ -88,7 +109,7 @@ namespace ACRallyVR
             modeRow.Controls.Add(steamVrRadio);
 
             var recenterRow = Row();
-            recenterRow.Controls.Add(RowLabel("Recentrer la vue"));
+            recenterRow.Controls.Add(recenterLabel);
             recenterBox.DropDownStyle = ComboBoxStyle.DropDownList;
             recenterBox.FlatStyle = FlatStyle.Flat;
             recenterBox.BackColor = Theme.Background;
@@ -97,17 +118,16 @@ namespace ACRallyVR
             var savedKey = Settings.LoadRecenterKey();
             foreach (var k in Uevr.RecenterKeys)
             {
-                recenterBox.Items.Add(k.Key);
+                recenterBox.Items.Add(Strings.T(k.Key));
                 if (k.Value == savedKey) recenterBox.SelectedIndex = recenterBox.Items.Count - 1;
             }
             if (recenterBox.SelectedIndex < 0) recenterBox.SelectedIndex = 0;
             recenterBox.SelectedIndexChanged += (s, e) =>
                 Settings.SaveRecenterKey(Uevr.RecenterKeys[recenterBox.SelectedIndex].Value);
             recenterRow.Controls.Add(recenterBox);
-            var settingsCard = Card(108, Caption("RÉGLAGES"), modeRow, recenterRow);
+            var settingsCard = Card(108, captionSettings, modeRow, recenterRow);
 
             // --- Gros bouton rouge
-            playButton.Text = "JOUER EN VR";
             playButton.Font = Theme.Ui(15f, FontStyle.Bold);
             playButton.Height = 62;
             playButton.Dock = DockStyle.Top;
@@ -125,7 +145,6 @@ namespace ACRallyVR
             statusLabel.Font = Theme.Ui(10f, FontStyle.Bold);
             statusLabel.ForeColor = Theme.Info;
 
-            recheckButton.Text = "Revérifier";
             recheckButton.AutoSize = true;
             recheckButton.Anchor = AnchorStyles.None;
             recheckButton.FlatStyle = FlatStyle.Flat;
@@ -136,13 +155,10 @@ namespace ACRallyVR
             recheckButton.Cursor = Cursors.Hand;
             recheckButton.Click += (s, e) => { StartGameSearch(); RefreshHeadset(); };
 
-            var footer = new Label
-            {
-                Text = "VR en solo uniquement, pas en multijoueur.   ·   Outil non officiel   ·   v" +
-                       version.Major + "." + version.Minor + "." + version.Build,
-                ForeColor = Grey, AutoSize = false, Dock = DockStyle.Top, Height = 30,
-                TextAlign = ContentAlignment.MiddleCenter, Font = Theme.Ui(8.5f)
-            };
+            footer.ForeColor = Grey; footer.AutoSize = false; footer.Dock = DockStyle.Top; footer.Height = 30;
+            footer.TextAlign = ContentAlignment.MiddleCenter; footer.Font = Theme.Ui(8.5f);
+
+            ApplyTexts();
 
             layout.Controls.Add(gameCard);
             layout.Controls.Add(headsetCard);
@@ -161,6 +177,29 @@ namespace ACRallyVR
             ResumeLayout(true);
         }
 
+        /// <summary>Met tous les textes dans la langue choisie.</summary>
+        void ApplyTexts()
+        {
+            logo.Subtitle = Strings.T("subtitle");
+            logo.Invalidate();
+            captionGame.Text = Strings.T("caption.game");
+            captionHeadset.Text = Strings.T("caption.headset");
+            captionSettings.Text = Strings.T("caption.settings");
+            modeLabel.Text = Strings.T("vrmode");
+            openXrRadio.Text = Strings.T("openxr");
+            steamVrRadio.Text = "SteamVR";
+            recenterLabel.Text = Strings.T("recenter");
+            var keyIndex = recenterBox.SelectedIndex;
+            for (var i = 0; i < Uevr.RecenterKeys.Length && i < recenterBox.Items.Count; i++)
+                recenterBox.Items[i] = Strings.T(Uevr.RecenterKeys[i].Key);
+            if (keyIndex >= 0) recenterBox.SelectedIndex = keyIndex;
+            playButton.Text = Strings.T("play");
+            recheckButton.Text = Strings.T("recheck");
+            footer.Text = Strings.F("footer", version.Major + "." + version.Minor + "." + version.Build);
+            if (!searchingGame && IsHandleCreated) ShowGame();
+            if (IsHandleCreated) RefreshHeadset();
+        }
+
         // ---------- Petits outils de mise en page ----------
 
         /// <summary>Encadré arrondi ; les éléments sont empilés de haut en bas.</summary>
@@ -176,9 +215,9 @@ namespace ACRallyVR
             return card;
         }
 
-        static Label Caption(string text) => new Label
+        static Label Caption() => new Label
         {
-            Text = text, AutoSize = false, Height = 18, ForeColor = Theme.Accent,
+            AutoSize = false, Height = 18, ForeColor = Theme.Accent,
             Font = Theme.Ui(8f, FontStyle.Bold), BackColor = Theme.Card
         };
 
@@ -187,15 +226,15 @@ namespace ACRallyVR
             Height = 34, WrapContents = false, BackColor = Theme.Card, Padding = new Padding(0, 4, 0, 0)
         };
 
-        static Label RowLabel(string text) => new Label
+        static Label RowLabel() => new Label
         {
-            Text = text, AutoSize = false, Width = 140, Height = 26, ForeColor = Theme.TextDim,
+            AutoSize = false, Width = 140, Height = 26, ForeColor = Theme.TextDim,
             TextAlign = ContentAlignment.MiddleLeft, BackColor = Theme.Card, Margin = new Padding(0, 0, 6, 0)
         };
 
-        static void StyleRadio(RadioButton r, string text)
+        static void StyleRadio(RadioButton r)
         {
-            r.Text = text; r.AutoSize = true; r.ForeColor = Theme.Text; r.BackColor = Theme.Card;
+            r.AutoSize = true; r.ForeColor = Theme.Text; r.BackColor = Theme.Card;
             r.Margin = new Padding(0, 3, 0, 0); r.Cursor = Cursors.Hand;
         }
 
@@ -221,7 +260,7 @@ namespace ACRallyVR
         {
             if (searchingGame) return;
             searchingGame = true;
-            gameTitle.Text = "…  Recherche du jeu";
+            gameTitle.Text = Strings.T("game.searching");
             gameTitle.ForeColor = Grey;
             gameDetail.Text = "";
             Task.Run(() => SteamLocator.FindGame()).ContinueWith(t =>
@@ -239,21 +278,21 @@ namespace ACRallyVR
                 // Session VR précédente terminée (outil fermé entre-temps) : réglages d'origine.
                 var project = Uevr.ProfileFolderName(game.Executable);
                 Task.Run(() => GameSettingsSwitcher.RestoreIfPending(project));
-                gameTitle.Text = "✔  Assetto Corsa Rally trouvé";
+                gameTitle.Text = Strings.T("game.found");
                 gameTitle.ForeColor = Green;
                 gameDetail.Text = ShortPath(game.Folder);
             }
             else if (game != null)
             {
-                gameTitle.Text = "✖  Jeu trouvé, mais incomplet";
+                gameTitle.Text = Strings.T("game.incomplete");
                 gameTitle.ForeColor = Red;
-                gameDetail.Text = "Dans Steam : clic droit sur le jeu → Propriétés → Fichiers installés → Vérifier l'intégrité.";
+                gameDetail.Text = Strings.T("game.incomplete.help");
             }
             else
             {
-                gameTitle.Text = "✖  Assetto Corsa Rally introuvable";
+                gameTitle.Text = Strings.T("game.missing");
                 gameTitle.ForeColor = Red;
-                gameDetail.Text = "Installez le jeu avec Steam, puis cliquez sur « Revérifier ».";
+                gameDetail.Text = Strings.T("game.missing.help");
             }
             UpdatePlayButton();
         }
@@ -311,30 +350,28 @@ namespace ACRallyVR
                     text => statusLabel.Text = text);
                 statusLabel.ForeColor = Green;
                 MessageBox.Show(this,
-                    "La VR est activée ! Mettez votre casque.\n\n" +
-                    "• Menu VR (réglages) : touche Inser du clavier, ou L3 + R3 à la manette.\n" +
-                    (recenterBox.SelectedIndex > 0 ? "• Recentrer la vue : touche " + recenterBox.SelectedItem + ".\n" : "") +
-                    "• Si l'image est mal placée dans la voiture : réglez la caméra dans le menu pause du jeu.\n" +
-                    "• Luminosité, HDR et génération d'images sont réglés pour la VR. " +
-                    "Vos réglages habituels reviennent quand vous quittez le jeu (gardez ACRally-VR ouvert).\n" +
-                    "• Image trop claire ou trop sombre ? Changez la luminosité dans le jeu : " +
-                    "elle sera retenue pour vos prochaines sessions VR.",
-                    "ACRally-VR", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    Strings.T("done.title") + "\n\n" +
+                    Strings.T("done.menu") + "\n" +
+                    (recenterBox.SelectedIndex > 0 ? Strings.F("done.recenter", recenterBox.SelectedItem) + "\n" : "") +
+                    Strings.T("done.camera") + "\n" +
+                    Strings.T("done.settings") + "\n" +
+                    Strings.T("done.brightness"),
+                    "ACR VR", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (AntivirusException ex)
             {
                 AppFolders.WriteLog("ERREUR : " + ex.Message);
                 statusLabel.ForeColor = Red;
-                statusLabel.Text = "Bloqué par l'antivirus.";
+                statusLabel.Text = Strings.T("run.av.blocked");
                 ShowAntivirusHelp(ex.Message);
             }
             catch (Exception ex)
             {
                 AppFolders.WriteLog("ERREUR : " + ex);
                 statusLabel.ForeColor = Red;
-                statusLabel.Text = "La VR n'a pas pu être activée.";
-                MessageBox.Show(this, ex.Message + "\n\nDétails dans : " + AppFolders.Log,
-                    "ACRally-VR", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                statusLabel.Text = Strings.T("run.failed");
+                MessageBox.Show(this, ex.Message + "\n\n" + Strings.F("run.details", AppFolders.Log),
+                    "ACR VR", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {
@@ -349,8 +386,8 @@ namespace ACRallyVR
         {
             try { Clipboard.SetText(AppFolders.Uevr); } catch (Exception) { }
             var answer = MessageBox.Show(this, problem + "\n\n" + AntivirusException.Steps +
-                "\n\nOuvrir Sécurité Windows maintenant ?",
-                "ACRally-VR – Antivirus", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                "\n\n" + Strings.T("av.open"),
+                Strings.T("av.title"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (answer != DialogResult.Yes) return;
             try { System.Diagnostics.Process.Start("windowsdefender://threatsettings"); }
             catch (Exception)

@@ -68,7 +68,7 @@ namespace ACRallyVR.Platform
             finally { CloseHandle(handle); }
 
             if (!IsLoaded(game, Path.GetFileName(dllPath)))
-                throw new Exception("Le jeu n'a pas chargé " + Path.GetFileName(dllPath) + " (antivirus ?)");
+                throw new Exception(Core.Strings.F("err.notloaded", Path.GetFileName(dllPath)));
         }
 
         /// <summary>Appelle une fonction exportée (sans argument) d'une DLL déjà chargée dans le jeu.</summary>

@@ -40,5 +40,14 @@ namespace ACRallyVR.Platform
             Load().TryGetValue("recentrer", out var k) && int.TryParse(k, out var vk) ? vk : Uevr.DefaultRecenterKey;
 
         public static void SaveRecenterKey(int vk) => Save("recentrer", vk.ToString());
+
+        /// <summary>Langue choisie, ou celle de Windows au premier lancement (anglais si non traduite).</summary>
+        public static int LoadLanguage()
+        {
+            var saved = Load().TryGetValue("langue", out var code) ? Strings.IndexOf(code) : -1;
+            return saved >= 0 ? saved : Strings.FromCulture(System.Globalization.CultureInfo.CurrentUICulture);
+        }
+
+        public static void SaveLanguage(int lang) => Save("langue", Strings.Codes[lang]);
     }
 }

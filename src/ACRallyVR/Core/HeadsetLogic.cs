@@ -75,14 +75,12 @@ namespace ACRallyVR.Core
             Connection c;
             string name;
             if (procs.Contains(VirtualDesktopProcess)) { c = Connection.VirtualDesktop; name = "Virtual Desktop"; }
-            else if (MetaLinkProcesses.Any(procs.Contains)) { c = Connection.MetaLink; name = "Quest Link (câble ou Air Link)"; }
+            else if (MetaLinkProcesses.Any(procs.Contains)) { c = Connection.MetaLink; name = Strings.T("hs.name.link"); }
             else if (steamVrOn) { c = Connection.SteamVR; name = "Steam Link"; }
             else return NoHeadset();
 
-            if (steamVrOn) return Ok(c, name + " détecté, via SteamVR");
-            return NeedsSetting(c, name + " détecté, SteamVR fermé",
-                "Lancez SteamVR (dans Steam : bouton « VR » en haut à droite), " +
-                "ou choisissez le mode OpenXR ci-dessous.");
+            if (steamVrOn) return Ok(c, Strings.F("hs.via.steamvr", name));
+            return NeedsSetting(c, Strings.F("hs.steamvr.closed", name), Strings.T("hs.steamvr.help"));
         }
 
         /// <summary>Mode OpenXR : chaque branchement doit avoir SON runtime OpenXR actif.</summary>
@@ -93,30 +91,24 @@ namespace ACRallyVR.Core
             if (procs.Contains(VirtualDesktopProcess))
             {
                 if (xr == XrKind.VirtualDesktop)
-                    return Ok(Connection.VirtualDesktop, "Virtual Desktop détecté");
-                return NeedsSetting(Connection.VirtualDesktop, "Virtual Desktop détecté, réglage à faire",
-                    "Dans le casque : menu Virtual Desktop → Paramètres → Streaming, " +
-                    "choisissez « OpenXR Runtime : VDXR ». La détection se met à jour toute seule.");
+                    return Ok(Connection.VirtualDesktop, Strings.T("hs.vd"));
+                return NeedsSetting(Connection.VirtualDesktop, Strings.T("hs.vd.setup"), Strings.T("hs.vd.help"));
             }
 
             // 2) Application Meta Quest Link (câble ou Air Link)
             if (MetaLinkProcesses.Any(procs.Contains))
             {
                 if (xr == XrKind.Meta)
-                    return Ok(Connection.MetaLink, "Quest Link détecté (câble ou Air Link)");
-                return NeedsSetting(Connection.MetaLink, "Quest Link détecté, réglage à faire",
-                    "Ouvrez l'application Meta Quest Link sur le PC → Paramètres → Général, " +
-                    "puis cliquez sur « Définir Meta Quest Link comme runtime OpenXR actif ».");
+                    return Ok(Connection.MetaLink, Strings.T("hs.link"));
+                return NeedsSetting(Connection.MetaLink, Strings.T("hs.link.setup"), Strings.T("hs.link.help"));
             }
 
             // 3) Steam Link : passe forcément par SteamVR, mais on utilise son mode OpenXR.
             if (SteamVRProcesses.Any(procs.Contains))
             {
                 if (xr == XrKind.SteamVR)
-                    return Ok(Connection.SteamVR, "Steam Link détecté");
-                return NeedsSetting(Connection.SteamVR, "Steam Link détecté, réglage à faire",
-                    "Dans SteamVR sur le PC : menu ≡ → Paramètres → OpenXR, " +
-                    "puis cliquez sur « Définir SteamVR comme runtime OpenXR ».");
+                    return Ok(Connection.SteamVR, Strings.T("hs.steamlink"));
+                return NeedsSetting(Connection.SteamVR, Strings.T("hs.steamlink.setup"), Strings.T("hs.steamlink.help"));
             }
 
             return NoHeadset();
@@ -128,12 +120,8 @@ namespace ACRallyVR.Core
             {
                 Connection = Connection.None,
                 Ready = false,
-                Title = "Aucun casque détecté",
-                Advice = "Allumez votre Quest 3 et connectez-le au PC avec l'une de ces méthodes :\n" +
-                         "• Câble Link ou Air Link : lancez l'application Meta Quest Link sur le PC.\n" +
-                         "• Virtual Desktop : lancez Virtual Desktop dans le casque.\n" +
-                         "• Steam Link : lancez Steam Link dans le casque.\n" +
-                         "La détection se met à jour toute seule."
+                Title = Strings.T("hs.none"),
+                Advice = Strings.T("hs.none.help")
             };
         }
 

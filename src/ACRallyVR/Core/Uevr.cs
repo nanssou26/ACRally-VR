@@ -137,10 +137,13 @@ namespace ACRallyVR.Core
             new KeyValuePair<string, string>("VR_RecenterViewKey", recenterKey.ToString()),
         };
 
-        /// <summary>Touches proposées pour recentrer la vue (code de touche Windows).</summary>
+        /// <summary>
+        /// Touches proposées pour recentrer la vue (code de touche Windows).
+        /// Le nom est une clé de traduction (Strings) ou le nom de la touche lui-même (F5…).
+        /// </summary>
         public static readonly KeyValuePair<string, int>[] RecenterKeys =
         {
-            new KeyValuePair<string, int>("Aucune", -1),
+            new KeyValuePair<string, int>("key.none", -1),
             new KeyValuePair<string, int>("F5", 0x74),
             new KeyValuePair<string, int>("F6", 0x75),
             new KeyValuePair<string, int>("F7", 0x76),
@@ -148,11 +151,11 @@ namespace ACRallyVR.Core
             new KeyValuePair<string, int>("F9", 0x78),
             new KeyValuePair<string, int>("F10", 0x79),
             new KeyValuePair<string, int>("F11", 0x7A),
-            new KeyValuePair<string, int>("Pavé num. 0", 0x60),
-            new KeyValuePair<string, int>("Pavé num. 5", 0x65),
-            new KeyValuePair<string, int>("Début (Home)", 0x24),
-            new KeyValuePair<string, int>("Fin (End)", 0x23),
-            new KeyValuePair<string, int>("Pause", 0x13),
+            new KeyValuePair<string, int>("key.num0", 0x60),
+            new KeyValuePair<string, int>("key.num5", 0x65),
+            new KeyValuePair<string, int>("key.home", 0x24),
+            new KeyValuePair<string, int>("key.end", 0x23),
+            new KeyValuePair<string, int>("key.pause", 0x13),
         };
 
         /// <summary>Touche par défaut : F9 (libre dans le jeu, contrairement à F12 = capture Steam).</summary>

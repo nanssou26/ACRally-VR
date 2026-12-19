@@ -46,12 +46,12 @@ namespace ACRallyVR.Platform
                         AppFolders.WriteLog("Vérification de mise à jour impossible (" + ex.Message + "), UEVR " + InstalledVersion + " conservé");
                         return;
                     }
-                    throw new Exception("Impossible de télécharger UEVR. Vérifiez votre connexion Internet. (" + ex.Message + ")");
+                    throw new Exception(Strings.F("err.download", ex.Message));
                 }
 
                 if (version == InstalledVersion && MissingFiles().Length == 0) return;
 
-                progress("Téléchargement d'UEVR " + Uevr.ShortVersion(version) + "… (40 Mo)");
+                progress(Strings.F("run.download", Uevr.ShortVersion(version)));
                 AppFolders.WriteLog("Téléchargement d'UEVR " + version + " : " + zipUrl);
                 var bytes = await http.GetByteArrayAsync(zipUrl);
 
@@ -65,7 +65,7 @@ namespace ACRallyVR.Platform
                     using (var sha = SHA256.Create())
                         actual = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
                     if (actual != expected)
-                        throw new Exception("Le téléchargement d'UEVR est abîmé. Réessayez.");
+                        throw new Exception(Strings.T("err.corrupt"));
                     AppFolders.WriteLog("Empreinte SHA-256 vérifiée");
                 }
 
@@ -94,17 +94,9 @@ namespace ACRallyVR.Platform
     public sealed class AntivirusException : Exception
     {
         public AntivirusException(string[] missing)
-            : base("Votre antivirus a bloqué des fichiers d'UEVR (" + string.Join(", ", missing) + ").") { }
+            : base(Strings.F("av.blocked", string.Join(", ", missing))) { }
 
         /// <summary>Étapes pour Windows Defender (le chemin est copié dans le presse-papiers).</summary>
-        public static string Steps =>
-            "UEVR « se greffe » au jeu pour ajouter la VR : les antivirus le prennent souvent à tort pour un virus.\n\n" +
-            "Pour l'autoriser dans Windows Defender :\n" +
-            "1. Sécurité Windows → Protection contre les virus et menaces\n" +
-            "2. « Gérer les paramètres » → tout en bas, « Ajouter ou supprimer des exclusions »\n" +
-            "3. « Ajouter une exclusion » → « Dossier », puis collez ce chemin (Ctrl+V, déjà copié) :\n" +
-            AppFolders.Uevr + "\n\n" +
-            "Avec un autre antivirus (Avast, Norton…), ajoutez ce même dossier dans ses exceptions.\n" +
-            "Cliquez ensuite à nouveau sur « Jouer en VR ».";
+        public static string Steps => Strings.F("av.steps", AppFolders.Uevr);
     }
 }
