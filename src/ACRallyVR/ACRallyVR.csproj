@@ -9,7 +9,7 @@
     <PlatformTarget>x64</PlatformTarget>
     <AssemblyName>ACRally-VR</AssemblyName>
     <RootNamespace>ACRallyVR</RootNamespace>
-    <Version>0.6.2</Version>
+    <Version>0.6.3</Version>
     <Product>ACRally-VR</Product>
     <Description>Assetto Corsa Rally en VR en un clic (outil non officiel)</Description>
     <Authors>nanssou26</Authors>

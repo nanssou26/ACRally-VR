@@ -71,8 +71,10 @@ namespace ACRallyVR
             try { Icon = LogoPainter.MakeIcon(); } catch (Exception) { }
 
             // ===== Bandeau du haut =====
+            // Taille donnée AVANT d'y placer le bouton et la langue : ils sont accrochés au bord
+            // droit ; avec une largeur de 0, ils étaient repoussés hors de la fenêtre (V0.6.0 à 0.6.2).
+            hero.Size = new Size(W, HeroHeight);
             hero.Dock = DockStyle.Top;
-            hero.Height = HeroHeight;
 
             languageBox.DropDownStyle = ComboBoxStyle.DropDownList;
             languageBox.FlatStyle = FlatStyle.Flat;
