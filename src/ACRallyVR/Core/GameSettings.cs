@@ -25,6 +25,19 @@ namespace ACRallyVR.Core
         public const string FrameRateLimitKey = "FrameRateLimit";
         public const string NoFrameRateLimit = "0.000000";
 
+        /// <summary>
+        /// Réglages d'affichage notés avant la VR et remis après : en VR, UEVR fait calculer une image
+        /// double (un œil de chaque côté) et le jeu peut l'enregistrer en quittant (surtout après une
+        /// fermeture forcée) → sur écran : trait vertical au milieu et image écrasée (constaté le 2026-12-20).
+        /// </summary>
+        public static readonly string[] DisplayKeys =
+        {
+            "ResolutionSizeX", "ResolutionSizeY", "LastUserConfirmedResolutionSizeX", "LastUserConfirmedResolutionSizeY",
+            "FullscreenMode", "LastConfirmedFullscreenMode", "PreferredFullscreenMode",
+            "DesiredScreenWidth", "DesiredScreenHeight", "LastUserConfirmedDesiredScreenWidth", "LastUserConfirmedDesiredScreenHeight",
+            "bUseDynamicResolution",
+        };
+
         static readonly byte[] LcdGaugeName = Encoding.ASCII.GetBytes("LCDGaugeQuality\0");
         static readonly byte[] ScalabilityList = Encoding.ASCII.GetBytes("\x1c\0\0\0EAlwaysOnScalabilityQuality\0");
 

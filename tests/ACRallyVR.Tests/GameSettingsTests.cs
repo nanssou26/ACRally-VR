@@ -143,5 +143,25 @@ namespace ACRallyVR.Tests
                 GameSettings.ScalabilitySection, "sg.ShadowQuality", "3");
             Assert.Equal(ini, back);
         }
+
+        [Fact]
+        public void ResolutionEtPleinEcranRemisApresLaVR()
+        {
+            // Extrait du vrai GameUserSettings.ini de l'utilisateur (écran 3440 x 1440).
+            const string avant = "[/Script/dmengine.DMGameUserSettings]\r\nResolutionSizeX=3440\r\nResolutionSizeY=1440\r\n" +
+                                 "FullscreenMode=0\r\nLastConfirmedFullscreenMode=1\r\n";
+            var notes = new System.Collections.Generic.Dictionary<string, string>();
+            foreach (var key in GameSettings.DisplayKeys)
+            {
+                var v = GameSettings.GetIni(avant, GameSettings.IniSection, key);
+                if (v != null) notes[key] = v;
+            }
+            Assert.Equal(4, notes.Count);
+
+            // Le jeu a enregistré l'image double de la VR en quittant
+            var apres = avant.Replace("ResolutionSizeX=3440", "ResolutionSizeX=4544").Replace("FullscreenMode=0", "FullscreenMode=2");
+            foreach (var kv in notes) apres = GameSettings.SetIni(apres, GameSettings.IniSection, kv.Key, kv.Value);
+            Assert.Equal(avant, apres);
+        }
     }
 }

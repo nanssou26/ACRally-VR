@@ -79,6 +79,14 @@ namespace ACRallyVR.Platform
                     originals["limite_ips"] = GameSettings.GetIni(text, GameSettings.IniSection, GameSettings.FrameRateLimitKey) ?? "";
                 // Niveaux de qualité (sg.*) : notés pour être remis tels quels après la VR,
                 // au cas où le jeu enregistrerait ceux du pré-réglage VR en quittant.
+                // Affichage (résolution, plein écran) : remis tel quel après la VR.
+                foreach (var key in GameSettings.DisplayKeys)
+                    if (!originals.ContainsKey("aff:" + key))
+                    {
+                        var v = GameSettings.GetIni(text, GameSettings.IniSection, key);
+                        if (v != null) originals["aff:" + key] = v;
+                    }
+
                 if (!originals.ContainsKey("sg_notes"))
                 {
                     foreach (var kv in GameSettings.GetSection(text, GameSettings.ScalabilitySection))
@@ -133,6 +141,9 @@ namespace ACRallyVR.Platform
                         text = GameSettings.SetIni(text, GameSettings.IniSection, GameSettings.HdrKey, hdr);
                     if (originals.TryGetValue("limite_ips", out var fps) && fps != "")
                         text = GameSettings.SetIni(text, GameSettings.IniSection, GameSettings.FrameRateLimitKey, fps);
+                    foreach (var kv in originals)
+                        if (kv.Key.StartsWith("aff:"))
+                            text = GameSettings.SetIni(text, GameSettings.IniSection, kv.Key.Substring(4), kv.Value);
                     foreach (var kv in originals)
                         if (kv.Key.StartsWith("sg:"))
                             text = GameSettings.SetIni(text, GameSettings.ScalabilitySection, kv.Key.Substring(3), kv.Value);
